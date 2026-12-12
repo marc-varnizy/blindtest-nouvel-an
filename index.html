@@ -88,6 +88,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 .pods div.p1{background:var(--gold);color:#3f0a1d}
 .pods b{font-family:Bungee,sans-serif;font-size:24px}
 .confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vset{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+.vset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.vrow{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}
+.vrow select{min-height:40px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:0 8px;font-size:14px}
+.vrow button{min-height:40px;padding:6px 12px;font-size:14px}
 .mc{display:flex;gap:14px;align-items:center;margin-bottom:16px}
 .mc .av{width:130px;height:130px;flex:none}.mc .av svg{width:100%;height:100%;display:block}
 .mc p{margin:0;background:#f6e9d4;color:#2a0b16;border-radius:18px;padding:12px 16px;font-weight:600;font-size:18px}
@@ -147,6 +152,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
       <div id="hboard"><p class="note">Les joueurs apparaissent ici dès qu'ils rejoignent la partie.</p></div>
       <div class="ctrl"><button class="ghost" id="hend">Podium final</button></div>
       <div class="ctrl" id="hresetbox"><button class="ghost" id="hreset">Nouvelle partie</button></div>
+      <details class="vset"><summary>Réglage des voix</summary><div id="vlist"><p class="note">Chargement des voix…</p></div><p class="note">Choisis une voix par animateur et clique sur « Écouter ». Les voix marquées ✦ (voix « Natural » d'Edge) sont les plus naturelles. Le choix est mémorisé sur cet ordinateur.</p></details>
       <p class="note">Bonne réponse : de 1000 à 500 points selon la rapidité. Année à ±2 ans : +200 points.</p>
     </aside>
   </div>
@@ -345,7 +351,7 @@ function host(){
   const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
   const pidOf=k=>Object.keys(S.players).find(p=>norm(S.players[p].n).startsWith(k));
   const clean=t=>t.replace(/\{(ting|cri)\}/g,'').replace(/\s+/g,' ').trim();
-  function vfor(h){if(!window.speechSynthesis)return null;const vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));const nat=vs.find(x=>NAT[h].test(x.name)&&/Natural/i.test(x.name))||vs.find(x=>NATF[h].test(x.name)&&/Natural/i.test(x.name));if(nat)return nat;return vs.find(x=>H[h].v.test(x.name))||vs.find(x=>/^(Thomas|Google fran|Amélie|Jacques)/.test(x.name))||vs.find(x=>/fr.FR/i.test(x.lang))||vs[0]||null}
+  function vfor(h){if(!window.speechSynthesis)return null;const vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));if(S.voice&&S.voice[h]){const c=vs.find(x=>x.name===S.voice[h]);if(c)return c}const nat=vs.find(x=>NAT[h].test(x.name)&&/Natural/i.test(x.name))||vs.find(x=>NATF[h].test(x.name)&&/Natural/i.test(x.name));if(nat)return nat;return vs.find(x=>H[h].v.test(x.name))||vs.find(x=>/^(Thomas|Google fran|Amélie|Jacques)/.test(x.name))||vs.find(x=>/fr.FR/i.test(x.lang))||vs[0]||null}
   if(window.speechSynthesis)speechSynthesis.getVoices();
   function hideMc(){$('mc').hidden=true;$('mc').classList.remove('talk')}
   function showHost(h,t){if($('mc').dataset.h!==h){$('mcav').innerHTML='<svg viewBox="195 15 310 310" aria-hidden="true">'+H[h].svg+'</svg>';$('mc').dataset.h=h}$('mcname').textContent=H[h].n;$('mctext').textContent=t;$('mc').hidden=false}
@@ -496,6 +502,12 @@ function host(){
   $('hautoplay').onclick=()=>setAuto(!S.autoplay);
   $('hmc').checked=S.mc!==false;
   $('hmc').onchange=()=>{S.mc=$('hmc').checked;save();if(!S.mc){spId++;speaking=false;if(window.speechSynthesis)speechSynthesis.cancel();hideMc();audio.volume=1}};
+  function vlist(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)).sort((a,b)=>(/Natural/.test(b.name)-/Natural/.test(a.name))||a.name.localeCompare(b.name));if(!vs.length)return;if($('vlist').contains(document.activeElement))return;
+    const lab=n=>n.replace(/^Microsoft /,'').replace(/ Online \(Natural\)/,' ✦').replace(/ Multilingual/,'');
+    $('vlist').innerHTML=ORDER.map(h=>{const cur=vfor(h);return `<div class="vrow"><b>${H[h].n}</b><select data-h="${h}" aria-label="Voix de ${H[h].n}">${vs.map(v=>`<option value="${esc(v.name)}"${cur&&cur.name===v.name?' selected':''}>${esc(lab(v.name))}</option>`).join('')}</select><button class="ghost" data-t="${h}">Écouter</button></div>`}).join('')}
+  if(window.speechSynthesis){speechSynthesis.addEventListener('voiceschanged',vlist);setTimeout(vlist,800)}
+  $('vlist').onchange=e=>{const h=e.target.dataset.h;if(!h)return;S.voice=S.voice||{};S.voice[h]=e.target.value;save()};
+  $('vlist').onclick=e=>{const h=e.target.dataset.t;if(!h)return;const old=S.mc;S.mc=true;say([[h,"Bonjour, c'est "+H[h].n+" ! C'est moi qui anime le blind test ce soir. Obrigado !"]]);S.mc=old};
   $('hgo').onclick=go;$('hreveal').onclick=reveal;$('hmute').onclick=stopSound;
   $('hauto').checked=S.auto!==false;
   $('hauto').onchange=()=>{S.auto=$('hauto').checked;save();$('hgo').textContent=S.auto?'▶ Lancer l\'extrait':'Lancer le chrono';if(S.auto)preload(S.cur);else{stopSound();snd('Lance les extraits sur la playlist Deezer')}};
@@ -504,7 +516,7 @@ function host(){
   $('hdots').onclick=e=>{const b=e.target.closest('button');if(b&&S.phase!=='q')goto(+b.dataset.i)};
   $('hend').onclick=podium;
   function bindReset(){$('hreset').onclick=()=>{$('hresetbox').innerHTML='<div class="confirm"><span>Effacer joueurs et scores ?</span><button id="hry" class="gold">Oui</button><button id="hrn" class="ghost">Annuler</button></div>';
-    $('hry').onclick=()=>{const code=S.code;S={code,cur:0,phase:'lobby',players:{},ans:{},opts:{},done:{},dur:S.dur};save();bcast({t:'reset'});location.reload()};
+    $('hry').onclick=()=>{const code=S.code;S={code,cur:0,phase:'lobby',players:{},ans:{},opts:{},done:{},dur:S.dur,voice:S.voice,mc:S.mc,auto:S.auto};save();bcast({t:'reset'});location.reload()};
     $('hrn').onclick=()=>{$('hresetbox').innerHTML='<button class="ghost" id="hreset">Nouvelle partie</button>';bindReset()}}}
   bindReset();
   if(S.phase==='q'){S.phase='wait'}
