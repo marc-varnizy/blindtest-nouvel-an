@@ -97,12 +97,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
             <div class="code" id="hcode">······</div>
             <p class="url" id="hurl"></p>
             <p class="note">Les extraits Deezer de 30 secondes se jouent tout seuls sur cet écran : branche l'ordinateur sur la télé ou une enceinte. Les joueurs répondent pendant que la musique tourne.</p>
-            <div class="ctrl"><button class="gold" id="hstart">Commencer la partie</button><button class="ghost" id="hshowq" hidden>Revenir au jeu</button></div>
+            <div class="ctrl"><button class="gold" id="hstartauto">▶ Partie automatique</button><button class="ghost" id="hstart">Mode animateur</button><button class="ghost" id="hshowq" hidden>Revenir au jeu</button></div>
           </div>
         </div>
       </section>
       <section class="panel" id="hgame" hidden>
-        <div class="qh"><span class="chip" id="hround"></span><span class="note" id="hcount"></span></div>
+        <div class="qh"><span class="chip" id="hround"></span><span class="note" id="hnextin" style="color:var(--gold);font-weight:700;font-size:16px"></span><span class="note" id="hcount"></span></div>
         <div class="big disp" id="hnum"></div>
         <div class="timer"><i id="hbar"></i></div>
         <div class="opts" id="hopts"></div>
@@ -110,6 +110,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
         <div class="ctrl">
           <button class="gold" id="hgo">▶ Lancer l'extrait</button>
           <button class="ghost" id="hmute" hidden>Couper le son</button>
+          <button class="ghost" id="hautoplay">Mode automatique</button>
           <button id="hreveal" hidden>Révéler maintenant</button>
           <button class="gold" id="hnext" hidden>Extrait suivant →</button>
           <button class="ghost" id="hqr">QR code</button>
@@ -194,6 +195,7 @@ function host(){
   let S=ls.get('bt-host')||null;
   if(!S){S={code:Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join(''),cur:0,phase:'lobby',players:{},ans:{},opts:{},done:{},dur:20}}
   const save=()=>ls.set('bt-host',S);
+  S.autoplay=false;
   const seen={};let cli,t0=0,tick=null,endAt=0;
   const base=topic(S.code),online=pid=>Date.now()-(seen[pid]||0)<30000;
   const url=location.origin+location.pathname+'?s='+S.code;
@@ -201,16 +203,28 @@ function host(){
   try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){$('qr').textContent='QR indisponible'}
 
   const stat=(t,ok)=>{$('hstat').textContent=t;$('hstat').className='status '+(ok?'ok':'ko')};
-  const audio=new Audio();audio.preload='auto';let pvFor=-1;
+  const audio=new Audio();audio.preload='auto';let pvFor=-1,pvState='';
   const snd=t=>{$('hsnd').textContent=t};
   async function preload(i){
     if(S.auto===false){snd('');return}
     pvFor=i;snd('Chargement de l\'extrait…');
-    const d=await jsonp(DZ[i]);if(pvFor!==i)return;
+    const d=await jsonp(DZ[i]);if(pvFor!==i)return;pvState=d&&d.preview?'ok':'fail';
     if(d&&d.preview){audio.src=d.preview;audio.load();snd('Extrait prêt')}else{pvFor=-1;snd('Extrait indisponible : lance-le sur Deezer')}
   }
   function stopSound(){audio.pause();$('hmute').hidden=true}
   audio.onended=()=>{$('hmute').hidden=true};
+  let autoT=null,autoTk=null,autoAt=0;
+  function autoClear(){clearTimeout(autoT);clearInterval(autoTk);$('hnextin').textContent=''}
+  function autoSched(){
+    autoClear();if(!S.autoplay)return;
+    let ms,next,lab;
+    if(S.phase==='wait'){ms=5000;lab=`Extrait ${S.cur+1} dans `;next=function f(){if(S.auto!==false&&pvState==='loading'){autoT=setTimeout(f,500);return}go()}}
+    else if(S.phase==='rev'){const fin=S.cur%12===11;ms=fin?15000:9000;lab=fin?(S.cur===N-1?'Podium dans ':`Fin de la manche ${rd(S.cur)+1} ! Suite dans `):'Suite dans ';next=()=>{if(S.cur===N-1)podium();else goto(S.cur+1)}}
+    else return;
+    autoAt=Date.now()+ms;autoT=setTimeout(()=>{clearInterval(autoTk);$('hnextin').textContent='';next()},ms);
+    const upd=()=>{$('hnextin').textContent=lab+Math.max(0,Math.ceil((autoAt-Date.now())/1000))+' s'};upd();autoTk=setInterval(upd,250);
+  }
+  function setAuto(on){S.autoplay=on;$('hautoplay').textContent=on?'⏸ Pause':'Mode automatique';$('hautoplay').className=on?'gold':'ghost';if(on)autoSched();else autoClear()}
   function connect(){
     cli=mqtt.connect(BROKER,{clientId:'h'+S.code+rid(),reconnectPeriod:2000,connectTimeout:10000});
     cli.on('connect',()=>{stat('Partie en ligne',1);cli.subscribe(base+'up',{qos:1});cli.publish(base+'all',JSON.stringify({t:'hello'}),{qos:1})});
@@ -287,7 +301,7 @@ function host(){
     $('hboard').innerHTML=r.map((x,k)=>`<div class="row ${k===0&&x.s>0?'first':''}"><span>${k+1}</span><span class="n">${esc(x.n)}${online(x.pid)?'':'<span class="off">hors ligne</span>'}</span><span>${S.phase==='rev'&&A[x.pid]&&A[x.pid].pts?`<span class="g">+${A[x.pid].pts}</span>`:''}<b>${x.s}</b></span></div>`).join('');
   }
   function go(){
-    const i=S.cur;S.dur=Math.max(5,Math.min(90,+$('hdur').value||20));
+    autoClear();const i=S.cur;S.dur=Math.max(5,Math.min(30,+$('hdur').value||20));
     S.opts[i]=S.opts[i]||makeOpts(i);
     // annule les points déjà donnés si on rejoue l'extrait
     if(S.ans[i])for(const [pid,a] of Object.entries(S.ans[i]))if(S.done[i]&&S.players[pid])S.players[pid].s-=a.pts;
@@ -299,19 +313,21 @@ function host(){
   function reveal(){
     if(S.phase!=='q')return;clearInterval(tick);
     const i=S.cur;for(const [pid,a] of Object.entries(S.ans[i]||{}))if(S.players[pid])S.players[pid].s+=a.pts;
-    S.done[i]=true;S.phase='rev';save();renderQ();pushAll();
+    S.done[i]=true;S.phase='rev';save();renderQ();pushAll();autoSched();
   }
-  function goto(i){clearInterval(tick);stopSound();S.cur=i;S.phase='wait';save();renderQ();pushAll();preload(i)}
+  function goto(i){clearInterval(tick);stopSound();S.cur=i;S.phase='wait';save();renderQ();pushAll();preload(i);autoSched()}
   function podium(){
-    clearInterval(tick);stopSound();S.phase='end';save();show('pod');
+    clearInterval(tick);stopSound();autoClear();S.autoplay=false;S.phase='end';save();show('pod');
     const r=rank().slice(0,3),ord=[r[1],r[0],r[2]],h=[130,180,100],c=['p2','p1','p3'],pl=['2e','1er','3e'];
     $('hpod').innerHTML=`<h2 style="color:var(--gold);font-size:40px">Bonne année ${r[0]?esc(r[0].n):''} !</h2><div class="pods">${ord.map((x,k)=>x?`<div class="${c[k]}" style="height:${h[k]}px"><span>${pl[k]} · ${esc(x.n)}</span><b>${x.s}</b></div>`:'').join('')}</div><div class="ctrl" style="justify-content:center"><button class="ghost" id="hback">Revenir au jeu</button></div>`;
-    $('hback').onclick=()=>{S.phase=S.done[S.cur]?'rev':'wait';save();renderQ();pushAll()};
+    $('hback').onclick=()=>{S.phase=S.done[S.cur]?'rev':'wait';save();renderQ();pushAll();setAuto(false)};
     renderBoard();pushAll();
   }
   $('hstart').onclick=()=>{if(S.phase==='lobby'){S.phase='wait';save()}renderQ();pushAll()};
   $('hshowq').onclick=()=>renderQ();
-  $('hqr').onclick=()=>{show('lobby');$('hstart').hidden=true;$('hshowq').hidden=false};
+  $('hqr').onclick=()=>{show('lobby');$('hstart').hidden=true;$('hstartauto').hidden=true;$('hshowq').hidden=false};
+  $('hstartauto').onclick=()=>{if(S.phase==='lobby'){S.phase='wait';save()}renderQ();pushAll();setAuto(true)};
+  $('hautoplay').onclick=()=>setAuto(!S.autoplay);
   $('hgo').onclick=go;$('hreveal').onclick=reveal;$('hmute').onclick=stopSound;
   $('hauto').checked=S.auto!==false;
   $('hauto').onchange=()=>{S.auto=$('hauto').checked;save();$('hgo').textContent=S.auto?'▶ Lancer l\'extrait':'Lancer le chrono';if(S.auto)preload(S.cur);else{stopSound();snd('Lance les extraits sur la playlist Deezer')}};
