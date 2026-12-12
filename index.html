@@ -156,7 +156,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
   <div class="pv" id="pv"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 {
@@ -172,7 +172,9 @@ const N=T.length,rd=i=>Math.floor(i/12),L="ABCD";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const PREFIX="btnouvelan-2027-";
+const BROKER="wss://broker.hivemq.com:8884/mqtt";
+const topic=c=>"btnouvelan27/"+c+"/";
+const rid=()=>Math.random().toString(16).slice(2,10);
 const MAXP=1000,MINP=500,YB=200;
 const yearOk=(i,y)=>y!=null&&(Math.abs(y-T[i][1])<=2||(ALT[i]&&Math.abs(y-ALT[i])<=2));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -189,28 +191,26 @@ function host(){
   let S=ls.get('bt-host')||null;
   if(!S){S={code:Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join(''),cur:0,phase:'lobby',players:{},ans:{},opts:{},done:{},dur:20}}
   const save=()=>ls.set('bt-host',S);
-  const conns={};let peer,t0=0,tick=null,endAt=0;
+  const seen={};let cli,t0=0,tick=null,endAt=0;
+  const base=topic(S.code),online=pid=>Date.now()-(seen[pid]||0)<30000;
   const url=location.origin+location.pathname+'?s='+S.code;
   $('hcode').textContent=S.code;$('hurl').textContent=url;$('hdur').value=S.dur;
   try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){$('qr').textContent='QR indisponible'}
 
-  function connect(tries){
-    peer=new Peer(PREFIX+S.code,{debug:0});
-    peer.on('open',()=>{$('hstat').textContent='Partie en ligne';$('hstat').className='status ok'});
-    peer.on('error',e=>{
-      if(e.type==='unavailable-id'&&tries<8){$('hstat').textContent='Reconnexion…';peer.destroy();setTimeout(()=>connect(tries+1),3000);return}
-      if(e.type==='peer-unavailable')return;
-      $('hstat').textContent='Problème réseau : '+e.type;$('hstat').className='status ko'});
-    peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
-    peer.on('connection',c=>{
-      c.on('data',d=>onMsg(c,d));
-      c.on('close',()=>{for(const k in conns)if(conns[k]===c){delete conns[k];renderBoard()}});
-    });
+  const stat=(t,ok)=>{$('hstat').textContent=t;$('hstat').className='status '+(ok?'ok':'ko')};
+  function connect(){
+    cli=mqtt.connect(BROKER,{clientId:'h'+S.code+rid(),reconnectPeriod:2000,connectTimeout:10000});
+    cli.on('connect',()=>{stat('Partie en ligne',1);cli.subscribe(base+'up',{qos:1});cli.publish(base+'all',JSON.stringify({t:'hello'}),{qos:1})});
+    cli.on('reconnect',()=>stat('Reconnexion…'));
+    cli.on('offline',()=>stat('Hors ligne, reconnexion…'));
+    cli.on('error',()=>stat('Problème réseau, nouvel essai…'));
+    cli.on('message',(t,b)=>{let d;try{d=JSON.parse(b.toString())}catch(e){return}onMsg(d)});
   }
-  connect(0);
+  if(window.mqtt)connect();else stat('Bibliothèque réseau introuvable : recharge la page');
+  setInterval(renderBoard,10000);
 
-  const send=(pid,m)=>{const c=conns[pid];if(c&&c.open)try{c.send(m)}catch(e){}};
-  const bcast=m=>{for(const k in conns)send(k,m)};
+  const send=(pid,m)=>{if(cli&&cli.connected)cli.publish(base+'p/'+pid,JSON.stringify(m),{qos:1})};
+  const bcast=m=>{if(cli&&cli.connected)cli.publish(base+'all',JSON.stringify(m),{qos:1})};
   const rank=()=>Object.entries(S.players).map(([pid,p])=>({pid,n:p.n,s:p.s})).sort((a,b)=>b.s-a.s);
   function stateFor(pid){
     const p=S.players[pid],i=S.cur,a=(S.ans[i]||{})[pid];
@@ -220,14 +220,18 @@ function host(){
     if(S.phase==='end')base.top=rank().slice(0,3).map(x=>({n:x.n,s:x.s}));
     return base;
   }
-  const pushAll=()=>{for(const k in conns)send(k,stateFor(k))};
+  const pushAll=()=>{for(const k in S.players)if(online(k))send(k,stateFor(k))};
 
-  function onMsg(c,d){
+  function onMsg(d){
     if(!d||typeof d!=='object')return;
+    const pid=String(d.pid||'').slice(0,40);if(!pid)return;
     if(d.t==='join'){
-      const pid=String(d.pid||'').slice(0,40),n=String(d.name||'').trim().slice(0,24);if(!pid||!n)return;
-      conns[pid]=c;S.players[pid]=S.players[pid]||{n,s:0};S.players[pid].n=n;save();send(pid,stateFor(pid));renderBoard();return}
-    const pid=Object.keys(conns).find(k=>conns[k]===c);if(!pid)return;
+      const n=String(d.name||'').trim().slice(0,24);if(!n)return;
+      const isNew=!online(pid);seen[pid]=Date.now();
+      S.players[pid]=S.players[pid]||{n,s:0};S.players[pid].n=n;save();send(pid,stateFor(pid));if(isNew)renderBoard();return}
+    if(!S.players[pid])return;
+    const wasOff=!online(pid);seen[pid]=Date.now();if(wasOff)renderBoard();
+    if(d.t==='ping')return;
     const i=S.cur;
     if(d.t==='a'&&S.phase==='q'&&d.i===i){
       S.ans[i]=S.ans[i]||{};if(S.ans[i][pid])return;
@@ -240,7 +244,7 @@ function host(){
       const a=(S.ans[i]||{})[pid];if(!a||a.yd)return;
       a.yd=true;const y=d.y==null?null:Number(d.y);a.y=y;if(yearOk(i,y)){a.yok=true;a.pts+=YB}save();send(pid,stateFor(pid));checkAll();return}
   }
-  function checkAll(){const on=Object.keys(conns);if(on.length&&on.every(k=>(S.ans[S.cur]||{})[k]&&S.ans[S.cur][k].yd))reveal()}
+  function checkAll(){const on=Object.keys(S.players).filter(online);if(on.length&&on.every(k=>(S.ans[S.cur]||{})[k]&&S.ans[S.cur][k].yd))reveal()}
 
   function show(v){$('hlobby').hidden=v!=='lobby';$('hgame').hidden=v!=='game';$('hpod').hidden=v!=='pod'}
   function renderQ(){
@@ -267,7 +271,7 @@ function host(){
     const r=rank(),i=S.cur,A=S.ans[i]||{};
     $('hnp').textContent=r.length?`· ${r.length} joueur${r.length>1?'s':''}`:'';
     if(!r.length)return;
-    $('hboard').innerHTML=r.map((x,k)=>`<div class="row ${k===0&&x.s>0?'first':''}"><span>${k+1}</span><span class="n">${esc(x.n)}${conns[x.pid]?'':'<span class="off">hors ligne</span>'}</span><span>${S.phase==='rev'&&A[x.pid]&&A[x.pid].pts?`<span class="g">+${A[x.pid].pts}</span>`:''}<b>${x.s}</b></span></div>`).join('');
+    $('hboard').innerHTML=r.map((x,k)=>`<div class="row ${k===0&&x.s>0?'first':''}"><span>${k+1}</span><span class="n">${esc(x.n)}${online(x.pid)?'':'<span class="off">hors ligne</span>'}</span><span>${S.phase==='rev'&&A[x.pid]&&A[x.pid].pts?`<span class="g">+${A[x.pid].pts}</span>`:''}<b>${x.s}</b></span></div>`).join('');
   }
   function go(){
     const i=S.cur;S.dur=Math.max(5,Math.min(90,+$('hdur').value||20));
@@ -311,7 +315,8 @@ function host(){
 function player(){
   $('player').hidden=false;
   let me=ls.get('bt-player')||{};if(!me.pid){me.pid=Math.random().toString(36).slice(2)+Date.now().toString(36)}
-  let code=joinCode||me.code||'',peer,conn,st=null,qStart=0,timer=null,year=1990,retry=0;
+  let code=joinCode||me.code||'',cli=null,st=null,qStart=0,timer=null,year=1990,waitT=null,beat=null;
+  const up=m=>{if(cli&&cli.connected){m.pid=me.pid;cli.publish(topic(code)+'up',JSON.stringify(m),{qos:1})}};
   const save=()=>ls.set('bt-player',me);
   const pv=$('pv');
   function form(msg){
@@ -323,23 +328,23 @@ function player(){
     $('pjoin').onclick=()=>{const n=$('pname').value.trim();if(!n){$('pname').focus();return}me.name=n;if($('pcode'))code=$('pcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code){$('pcode').focus();return}me.code=code;save();join()};
   }
   function wait(msg){pv.innerHTML=`<h2>${esc(msg)}</h2>`}
+  function hello(){up({t:'join',name:me.name});clearTimeout(waitT);waitT=setTimeout(()=>{if(!st){wait('En attente de l\'animateur…');pv.insertAdjacentHTML('beforeend','<p class="hint">Vérifie le code de la partie, ou attends que l\'écran animateur soit ouvert.</p><button class="ghost" id="pchg">Changer de code ou de prénom</button>');$('pchg').onclick=()=>{if(cli)cli.end(true);cli=null;clearInterval(beat);form()};waitT=setTimeout(hello,5000)}},6000)}
   function join(){
-    wait('Connexion…');
-    if(peer&&!peer.destroyed)peer.destroy();
-    peer=new Peer({debug:0});
-    peer.on('open',()=>{
-      conn=peer.connect(PREFIX+code,{reliable:true});
-      conn.on('open',()=>{retry=0;conn.send({t:'join',pid:me.pid,name:me.name})});
-      conn.on('data',onData);
-      conn.on('close',lost);
-    });
-    peer.on('error',e=>{if(e.type==='peer-unavailable'){form('Partie introuvable : vérifie le code, ou attends que l\'animateur ouvre la partie.')}else lost()});
+    wait('Connexion…');st=null;
+    if(!window.mqtt){form('Bibliothèque réseau introuvable : recharge la page.');return}
+    if(cli)cli.end(true);
+    cli=mqtt.connect(BROKER,{clientId:'p'+rid()+rid(),reconnectPeriod:2000,connectTimeout:10000});
+    cli.on('connect',()=>{cli.subscribe([topic(code)+'p/'+me.pid,topic(code)+'all'],{qos:1},()=>hello())});
+    cli.on('reconnect',()=>{if(!st)wait('Connexion…')});
+    cli.on('message',(t,b)=>{let d;try{d=JSON.parse(b.toString())}catch(e){return}onData(d)});
+    clearInterval(beat);beat=setInterval(()=>up({t:'ping'}),10000);
   }
-  function lost(){if(retry++<20){wait('Connexion perdue, reconnexion…');setTimeout(join,2000)}else form('Impossible de rejoindre la partie.')}
   function onData(d){
     if(!d||typeof d!=='object')return;
-    if(d.t==='reset'){me.code='';save();form('L\'animateur a lancé une nouvelle partie. Rejoins-la avec le nouveau code.');return}
+    if(d.t==='hello'){hello();return}
+    if(d.t==='reset'){me.code='';save();if(cli)cli.end(true);cli=null;clearInterval(beat);st=null;form('L\'animateur a lancé une nouvelle partie. Rejoins-la avec le nouveau code.');return}
     if(d.t!=='state')return;
+    clearTimeout(waitT);
     const fresh=!st||st.phase!==d.phase||st.i!==d.i;st=d;
     $('pme').textContent=d.name;$('psc').textContent=d.score+' pts · '+d.rank+'/'+d.np;
     if(d.phase==='q'&&fresh&&!d.answered){qStart=performance.now()-(d.dur-d.left)}
@@ -352,7 +357,7 @@ function player(){
       pv.innerHTML=`<div class="ptimer"><i id="pbar"></i></div><p class="hint">Extrait ${d.i+1} · ${esc(d.round)}</p><div class="pbtn">${d.opts.map((n,k)=>`<button class="c${k}" data-c="${k}"><span class="k">${L[k]}</span>${esc(n)}</button>`).join('')}</div>`;
       pv.querySelector('.pbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const el=performance.now()-qStart;
         pv.querySelectorAll('.pbtn button').forEach(x=>x.disabled=true);
-        try{conn.send({t:'a',i:d.i,c:+b.dataset.c,e:Math.round(el)})}catch(err){}};
+        up({t:'a',i:d.i,c:+b.dataset.c,e:Math.round(el)})};
       bar();return}
     if(d.phase==='q'&&d.answered&&!d.yearDone){
       pv.innerHTML=`<div class="ptimer"><i id="pbar"></i></div><h2>Bonus : l'année ?</h2><p class="hint">À 2 ans près : +200 points</p>
@@ -360,8 +365,8 @@ function player(){
       <button class="gold" id="yok">Valider ${year}</button><button class="ghost" id="ysk">Je ne sais pas</button>`;
       const upd=()=>{$('yv').textContent=year;$('yok').textContent='Valider '+year};
       $('ym').onclick=()=>{year=Math.max(1975,year-1);upd()};$('yp').onclick=()=>{year=Math.min(2005,year+1);upd()};
-      $('yok').onclick=()=>{try{conn.send({t:'y',i:d.i,y:year})}catch(e){}};
-      $('ysk').onclick=()=>{try{conn.send({t:'y',i:d.i,y:null})}catch(e){}};
+      $('yok').onclick=()=>{up({t:'y',i:d.i,y:year})};
+      $('ysk').onclick=()=>{up({t:'y',i:d.i,y:null})};
       bar();return}
     if(d.phase==='q'){pv.innerHTML=`<h2>Réponse envoyée</h2><p class="hint">On attend les autres…</p>`;return}
     if(d.phase==='rev'){
@@ -371,7 +376,7 @@ function player(){
   }
   function bar(){const total=st.dur;timer=setInterval(()=>{const left=total-(performance.now()-qStart),b=$('pbar');if(b)b.style.width=Math.max(0,left/total*100)+'%';if(left<=0)clearInterval(timer)},100)}
   if(me.name&&code&&(joinCode?joinCode===me.code:true)){me.code=code;save();join()}else form();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!conn||!conn.open)&&me.name&&code){retry=0;join()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cli){if(cli.connected)hello();else cli.reconnect()}});
 }
 }
 </script>
