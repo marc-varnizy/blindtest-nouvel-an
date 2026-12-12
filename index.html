@@ -80,6 +80,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 .pods div.p1{background:var(--gold);color:#3f0a1d}
 .pods b{font-family:Bungee,sans-serif;font-size:24px}
 .confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mc{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.mc svg{width:88px;height:88px;flex:none}
+.mc p{margin:0;background:#f6e9d4;color:#2a0b16;border-radius:18px;padding:12px 16px;font-weight:600;font-size:18px}
+.mc b{display:block;font-family:Bungee,sans-serif;font-weight:400;color:#5b0f2a;font-size:14px}
+.mc .mouth{transform-origin:50px 68px;transform-box:view-box}
+.mc.talk .mouth{animation:talk .22s infinite alternate}
+.mc.talk svg{animation:bob .5s infinite alternate}
+@keyframes talk{to{transform:scaleY(.2)}}
+@keyframes bob{to{transform:rotate(-7deg)}}
 </style>
 <div id="host" hidden>
   <div class="hb">
@@ -88,6 +97,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
   </div>
   <div class="hg">
     <div>
+      <div class="mc" id="mc" hidden>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 52 A36 36 0 0 1 86 52" fill="none" stroke="#2fc6c9" stroke-width="6"/><rect x="6" y="46" width="12" height="20" rx="5" fill="#2fc6c9"/><rect x="82" y="46" width="12" height="20" rx="5" fill="#2fc6c9"/><circle cx="50" cy="55" r="34" fill="#111"/><circle cx="50" cy="55" r="27" fill="none" stroke="#333" stroke-width="1.5"/><circle cx="50" cy="55" r="20" fill="none" stroke="#333" stroke-width="1.5"/><circle cx="50" cy="55" r="12" fill="#f3c35b"/><circle cx="38" cy="45" r="8" fill="#fff"/><circle cx="62" cy="45" r="8" fill="#fff"/><circle cx="40" cy="46" r="3.5" fill="#111"/><circle cx="64" cy="46" r="3.5" fill="#111"/><ellipse class="mouth" cx="50" cy="68" rx="9" ry="6" fill="#ff5d8f"/><path d="M38 90 L50 85 L62 90 L62 80 L50 85 L38 80 Z" fill="#ff5d8f"/></svg>
+        <p><b>DJ Vinyle</b><span id="mctext"></span></p>
+      </div>
       <section class="panel" id="hlobby">
         <div class="lobby">
           <div id="qr"></div>
@@ -116,7 +129,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
           <button class="ghost" id="hqr">QR code</button>
         </div>
         <div class="dots" id="hdots" aria-label="Aller à l'extrait"></div>
-        <div class="set"><label for="hdur">Durée pour répondre (s)</label><input id="hdur" type="number" min="5" max="30" value="20"><label><input type="checkbox" id="hauto" checked style="width:20px;height:20px;vertical-align:middle"> Son automatique</label><span class="note" id="hsnd"></span></div>
+        <div class="set"><label for="hdur">Durée pour répondre (s)</label><input id="hdur" type="number" min="5" max="30" value="20"><label><input type="checkbox" id="hauto" checked style="width:20px;height:20px;vertical-align:middle"> Son automatique</label><label><input type="checkbox" id="hmc" checked style="width:20px;height:20px;vertical-align:middle"> Animateur virtuel</label><span class="note" id="hsnd"></span></div>
       </section>
       <section class="panel podium" id="hpod" hidden></section>
     </div>
@@ -178,6 +191,52 @@ const BROKER="wss://broker.hivemq.com:8884/mqtt";
 const topic=c=>"btnouvelan27/"+c+"/";
 const rid=()=>Math.random().toString(16).slice(2,10);
 const MAXP=1000,MINP=500,YB=200;
+const QUIP=[
+"SOS Fantômes ! Si vous entendez des bruits bizarres cette nuit, vous savez qui appeler. Moi, j'appelle plutôt un taxi.",
+"Pulp Fiction ! Rien qu'avec cette guitare, tout le monde se prend pour un danseur de twist. Rangez vos doigts en V, merci.",
+"Dirty Dancing ! On ne laisse pas bébé dans un coin. Et surtout pas le saladier de chips.",
+"Jurassic Park ! Une musique tellement majestueuse qu'on a envie de pleurer devant un brachiosaure. Ou devant la facture du réveillon.",
+"Rocky 3 ! Le morceau officiel de tous ceux qui montent les escaliers en courant… une fois par an.",
+"Men in Black ! Regardez bien ce petit flash… voilà, vous avez oublié vos mauvaises réponses. Moi non.",
+"Retour vers le futur ! Si quelqu'un a une DeLorean, on retourne à l'extrait 1 pour corriger les scores.",
+"Bodyguard ! Avouez, vous avez tous essayé de tenir la dernière note sous la douche. Les voisins s'en souviennent encore.",
+"Le Flic de Beverly Hills ! Ce synthé a été la sonnerie de la moitié des téléphones de France. Les vrais s'en souviennent.",
+"Flashdance ! Si quelqu'un tire sur une chaîne pour se renverser un seau d'eau dessus, on arrête la soirée.",
+"Titanic ! Il y avait de la place pour deux sur cette porte. Je ne lâcherai pas le sujet, même en 2027.",
+"Top Gun ! Lunettes d'aviateur obligatoires pour la suite. Et non, le match de volley sur la plage n'est pas prévu ce soir.",
+"Friends ! Quatre claps dans les mains, je sais que vous l'avez fait. Pivot ! Pivot !",
+"Deux flics à Miami ! Remontez les manches de vos vestes, c'est obligatoire avec ce morceau.",
+"Le Prince de Bel-Air ! Vous connaissez tous le générique par cœur, mais on va épargner les voisins.",
+"Twin Peaks ! Un café noir, une part de tarte aux cerises, et toujours aucune idée de ce qui se passe. Comme moi avec vos scores.",
+"Alerte à Malibu ! Courir au ralenti au bord de l'eau : facile à la télé, beaucoup moins à la piscine municipale.",
+"K 2000 ! Une voiture qui parle, en 1982. Aujourd'hui c'est moi qui parle, et je n'ai même pas de roues.",
+"X-Files ! La vérité est ailleurs. Surtout la vérité sur les scores de certains ici.",
+"Dawson ! Des ados qui parlaient comme des profs de philo. Et on y a tous cru.",
+"L'Agence tous risques ! J'adore quand un plan se déroule sans accroc. Ce qui n'est pas le cas de vos réponses.",
+"Beverly Hills ! Les lycéens avaient trente ans et les brushings quarante centimètres. Respect.",
+"Ally McBeal ! Petite pensée pour le bébé qui dansait. Il a sans doute votre âge aujourd'hui, ça fait mal.",
+"Magnum ! Une chemise hawaïenne, une moustache et une Ferrari. Le dress code de ce soir, en somme.",
+"Inspecteur Gadget ! Go go gadget au champagne. Et on est d'accord, c'est Sophie qui faisait tout le travail.",
+"Les Chevaliers du Zodiaque ! Faites brûler votre cosmos… mais pas les petits fours.",
+"Aladdin ! Si un génie m'accordait trois vœux, je demanderais des bonnes réponses pour tout le monde. Ah, il ne m'en reste plus que deux.",
+"Olive et Tom ! Le terrain faisait trois kilomètres et le ballon mettait un épisode entier à arriver dans les cages.",
+"Les Simpson ! Dans la série, tout est prédit à l'avance. Moi, je prédis que le perdant fait la vaisselle.",
+"Les Mystérieuses Cités d'or ! Toujours pas trouvées. Esteban, Zia et Tao cherchent encore.",
+"Dragon Ball Z ! Un cri qui dure trois épisodes avant le moindre coup de poing. Vous, vous avez eu vingt secondes, ne vous plaignez pas.",
+"La Petite Sirène ! Et si on allait tous vivre sous l'océan ? Là-dessous, au moins, pas de vaisselle à faire.",
+"Ulysse 31 ! Perdu dans l'espace avec un petit robot nommé Nono. Comme moi, finalement.",
+"Pokémon ! Attrapez-les tous… sauf le dernier morceau de bûche, il est pour moi.",
+"Les Tortues Ninja ! Quatre tortues, un rat et des pizzas. Le résumé exact de mes soirées.",
+"Il était une fois la vie ! Grâce à cette série, on sait qu'on a des globules rouges qui courent partout. Ce soir, ils transportent surtout du champagne."];
+const NOBODY=["Personne ! Pas un seul ! Je commence à croire que vous êtes tous nés après l'an 2000.","Zéro bonne réponse. Le silence le plus gênant depuis le dernier repas de famille.","Personne n'a trouvé. Rassurez-vous, moi non plus : j'avais juste les réponses sous les yeux."];
+const FAST=["Bravo {n}, la bonne réponse en {t} secondes. Rapide comme l'éclair !","{n} a dégainé en {t} secondes. Les autres, vous cherchiez encore vos lunettes ?","Et c'est {n} le plus rapide, en {t} secondes. On vérifiera qu'il n'y a pas de triche."];
+const ALL=["Tout le monde a trouvé ! Trop facile, je vais devoir corser la suite. Mention spéciale à {n}, le plus rapide en {t} secondes.","Cent pour cent de bonnes réponses ! Et {n} a été le plus rapide, en {t} secondes."];
+const LEAD=["Attention, nouveau leader au classement : {n} !","Changement en tête : {n} prend la première place. Ça va chauffer !","{n} passe en tête du classement. Les autres, réveillez-vous !"];
+const YEAR=["Et bravo {n} pour l'année, quelle mémoire !","Mention spéciale à {n}, qui a même trouvé l'année. Un vrai historien."];
+const INTRO="Bonsoir à toutes et à tous, et bienvenue dans le blind test du Nouvel An ! Je suis DJ Vinyle, votre animateur. Trente-six extraits, trois manches, que le meilleur gagne !";
+const ROUNDS=["Première manche : les films ! Sortez le pop-corn.","Deuxième manche : les séries télé ! Installez-vous dans le canapé, comme en 1990.","Dernière manche : les dessins animés ! Retour aux mercredis après-midi devant la télé."];
+const OUTRO="Et c'est terminé ! Bravo à {n}, grand vainqueur de ce blind test avec {s} points ! Merci à tous et bonne année !";
+const pick=a=>a[Math.floor(Math.random()*a.length)];
 const DZ=[969252,3148811,93592720,2296192,576431,626417,3116046,7675403,80538212,906571,14552280,7675051,769477,906590,139873267,7337260,11344488,3773371,119551432,3667834,17955553,10569017,70727126,1907965,81670580,8134110,4588779,1436685,3773401,426623852,97642096,4588774,3773395,1263897672,108475686,1181039152];
 const jsonp=id=>new Promise(res=>{const cb='dz'+rid();const s=document.createElement('script');const t=setTimeout(()=>{res(null);s.remove()},8000);window[cb]=d=>{clearTimeout(t);res(d);delete window[cb];s.remove()};s.onerror=()=>{clearTimeout(t);res(null)};s.src='https://api.deezer.com/track/'+id+'?output=jsonp&callback='+cb;document.head.appendChild(s)});
 const yearOk=(i,y)=>y!=null&&(Math.abs(y-T[i][1])<=2||(ALT[i]&&Math.abs(y-ALT[i])<=2));
@@ -221,8 +280,36 @@ function host(){
     if(S.phase==='wait'){ms=5000;lab=`Extrait ${S.cur+1} dans `;next=function f(){if(S.auto!==false&&pvState==='loading'){autoT=setTimeout(f,500);return}go()}}
     else if(S.phase==='rev'){const fin=S.cur%12===11;ms=fin?15000:9000;lab=fin?(S.cur===N-1?'Podium dans ':`Fin de la manche ${rd(S.cur)+1} ! Suite dans `):'Suite dans ';next=()=>{if(S.cur===N-1)podium();else goto(S.cur+1)}}
     else return;
-    autoAt=Date.now()+ms;autoT=setTimeout(()=>{clearInterval(autoTk);$('hnextin').textContent='';next()},ms);
+    autoAt=Date.now()+ms;const run=()=>{if(speaking){autoT=setTimeout(run,500);return}clearInterval(autoTk);$('hnextin').textContent='';next()};autoT=setTimeout(run,ms);
     const upd=()=>{$('hnextin').textContent=lab+Math.max(0,Math.ceil((autoAt-Date.now())/1000))+' s'};upd();autoTk=setInterval(upd,250);
+  }
+  let voice=null,speaking=false,spT=null,spId=0;
+  const pickVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));voice=v.find(x=>/google/i.test(x.name))||v.find(x=>/fr.FR/i.test(x.lang))||v[0]||null};
+  if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+  function hideMc(){$('mc').hidden=true;$('mc').classList.remove('talk')}
+  function say(t){
+    S.lastSay=t;if(S.mc===false){hideMc();return}
+    $('mctext').textContent=t;$('mc').hidden=false;
+    if(!window.speechSynthesis)return;
+    const id=++spId;speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(voice)u.voice=voice;u.rate=1.05;
+    const done=()=>{if(id!==spId)return;speaking=false;clearTimeout(spT);$('mc').classList.remove('talk');audio.volume=1};
+    u.onend=done;u.onerror=done;speaking=true;$('mc').classList.add('talk');audio.volume=.25;
+    clearTimeout(spT);spT=setTimeout(done,Math.min(30000,2000+t.length*75));speechSynthesis.speak(u);
+  }
+  function comment(i,A,prev){
+    const nm=p=>S.players[p]?S.players[p].n:'quelqu\'un';
+    const ok=Object.entries(A).filter(([,a])=>a.ok).sort((x,y)=>x[1].e-y[1].e);
+    const np=Object.keys(S.players).filter(online).length;
+    let s;
+    if(!ok.length)s=pick(NOBODY);
+    else{const t=(ok[0][1].e/1000).toFixed(1).replace('.',',');s=pick(ok.length>=np&&np>1?ALL:FAST).replace('{n}',nm(ok[0][0])).replace('{t}',t)}
+    const yb=Object.entries(A).filter(([,a])=>a.yok);
+    if(yb.length===1&&Math.random()<.6)s+=' '+pick(YEAR).replace('{n}',nm(yb[0][0]));
+    const lead=rank()[0];if(lead&&prev&&lead.pid!==prev&&lead.s>0)s+=' '+pick(LEAD).replace('{n}',lead.n);
+    s+=' '+QUIP[i];
+    if(i%12===11&&i<N-1)s+=` Et c'est la fin de la manche ${rd(i)+1} !`;
+    return s;
   }
   function setAuto(on){S.autoplay=on;$('hautoplay').textContent=on?'⏸ Pause':'Mode automatique';$('hautoplay').className=on?'gold':'ghost';if(on)autoSched();else autoClear()}
   function connect(){
@@ -243,7 +330,7 @@ function host(){
     const p=S.players[pid],i=S.cur,a=(S.ans[i]||{})[pid];
     const base={t:'state',name:p.n,score:p.s,rank:rank().findIndex(x=>x.pid===pid)+1,np:Object.keys(S.players).length,phase:S.phase,i,round:R[rd(i)]};
     if(S.phase==='q'){base.opts=S.opts[i];base.left=Math.max(0,endAt-Date.now());base.dur=S.dur*1000;base.answered=!!a;base.yearDone=a&&a.yd}
-    if(S.phase==='rev'){base.correct=T[i][0];base.year=T[i][1];base.info=T[i][2];base.got=a?a.pts:0;base.ok=a?a.ok:false;base.yok=a?a.yok:false;base.mine=a&&a.c!=null?S.opts[i][a.c]:null}
+    if(S.phase==='rev'){base.say=S.mc===false?'':(S.lastSay||'');base.correct=T[i][0];base.year=T[i][1];base.info=T[i][2];base.got=a?a.pts:0;base.ok=a?a.ok:false;base.yok=a?a.yok:false;base.mine=a&&a.c!=null?S.opts[i][a.c]:null}
     if(S.phase==='end')base.top=rank().slice(0,3).map(x=>({n:x.n,s:x.s}));
     return base;
   }
@@ -301,7 +388,7 @@ function host(){
     $('hboard').innerHTML=r.map((x,k)=>`<div class="row ${k===0&&x.s>0?'first':''}"><span>${k+1}</span><span class="n">${esc(x.n)}${online(x.pid)?'':'<span class="off">hors ligne</span>'}</span><span>${S.phase==='rev'&&A[x.pid]&&A[x.pid].pts?`<span class="g">+${A[x.pid].pts}</span>`:''}<b>${x.s}</b></span></div>`).join('');
   }
   function go(){
-    autoClear();const i=S.cur;S.dur=Math.max(5,Math.min(30,+$('hdur').value||20));
+    autoClear();spId++;speaking=false;if(window.speechSynthesis)speechSynthesis.cancel();hideMc();audio.volume=1;const i=S.cur;S.dur=Math.max(5,Math.min(30,+$('hdur').value||20));
     S.opts[i]=S.opts[i]||makeOpts(i);
     // annule les points déjà donnés si on rejoue l'extrait
     if(S.ans[i])for(const [pid,a] of Object.entries(S.ans[i]))if(S.done[i]&&S.players[pid])S.players[pid].s-=a.pts;
@@ -311,23 +398,26 @@ function host(){
     clearInterval(tick);tick=setInterval(()=>{const left=endAt-Date.now();$('hbar').style.width=Math.max(0,left/(S.dur*1000)*100)+'%';if(left<=0)reveal()},100);
   }
   function reveal(){
-    if(S.phase!=='q')return;clearInterval(tick);
+    if(S.phase!=='q')return;clearInterval(tick);const pl=(rank()[0]||{}).pid;
     const i=S.cur;for(const [pid,a] of Object.entries(S.ans[i]||{}))if(S.players[pid])S.players[pid].s+=a.pts;
-    S.done[i]=true;S.phase='rev';save();renderQ();pushAll();autoSched();
+    S.done[i]=true;S.phase='rev';say(comment(i,S.ans[i]||{},pl));save();renderQ();pushAll();autoSched();
   }
-  function goto(i){clearInterval(tick);stopSound();S.cur=i;S.phase='wait';save();renderQ();pushAll();preload(i);autoSched()}
+  function goto(i){clearInterval(tick);stopSound();S.cur=i;S.phase='wait';if(i%12===0)say(i===0?INTRO+' '+ROUNDS[0]:ROUNDS[rd(i)]);else hideMc();save();renderQ();pushAll();preload(i);autoSched()}
   function podium(){
     clearInterval(tick);stopSound();autoClear();S.autoplay=false;S.phase='end';save();show('pod');
+    {const w=rank()[0];if(w)say(OUTRO.replace('{n}',w.n).replace('{s}',w.s))}
     const r=rank().slice(0,3),ord=[r[1],r[0],r[2]],h=[130,180,100],c=['p2','p1','p3'],pl=['2e','1er','3e'];
     $('hpod').innerHTML=`<h2 style="color:var(--gold);font-size:40px">Bonne année ${r[0]?esc(r[0].n):''} !</h2><div class="pods">${ord.map((x,k)=>x?`<div class="${c[k]}" style="height:${h[k]}px"><span>${pl[k]} · ${esc(x.n)}</span><b>${x.s}</b></div>`:'').join('')}</div><div class="ctrl" style="justify-content:center"><button class="ghost" id="hback">Revenir au jeu</button></div>`;
     $('hback').onclick=()=>{S.phase=S.done[S.cur]?'rev':'wait';save();renderQ();pushAll();setAuto(false)};
     renderBoard();pushAll();
   }
-  $('hstart').onclick=()=>{if(S.phase==='lobby'){S.phase='wait';save()}renderQ();pushAll()};
+  $('hstart').onclick=()=>{if(S.phase==='lobby'){S.phase='wait';save()}if(S.phase==='wait'&&S.cur===0)say(INTRO+' '+ROUNDS[0]);renderQ();pushAll()};
   $('hshowq').onclick=()=>renderQ();
   $('hqr').onclick=()=>{show('lobby');$('hstart').hidden=true;$('hstartauto').hidden=true;$('hshowq').hidden=false};
-  $('hstartauto').onclick=()=>{if(S.phase==='lobby'){S.phase='wait';save()}renderQ();pushAll();setAuto(true)};
+  $('hstartauto').onclick=()=>{if(S.phase==='lobby'){S.phase='wait';save()}if(S.phase==='wait'&&S.cur===0)say(INTRO+' '+ROUNDS[0]);renderQ();pushAll();setAuto(true)};
   $('hautoplay').onclick=()=>setAuto(!S.autoplay);
+  $('hmc').checked=S.mc!==false;
+  $('hmc').onchange=()=>{S.mc=$('hmc').checked;save();if(!S.mc){spId++;speaking=false;if(window.speechSynthesis)speechSynthesis.cancel();hideMc();audio.volume=1}};
   $('hgo').onclick=go;$('hreveal').onclick=reveal;$('hmute').onclick=stopSound;
   $('hauto').checked=S.auto!==false;
   $('hauto').onchange=()=>{S.auto=$('hauto').checked;save();$('hgo').textContent=S.auto?'▶ Lancer l\'extrait':'Lancer le chrono';if(S.auto)preload(S.cur);else{stopSound();snd('Lance les extraits sur la playlist Deezer')}};
@@ -404,7 +494,7 @@ function player(){
       bar();return}
     if(d.phase==='q'){pv.innerHTML=`<h2>Réponse envoyée</h2><p class="hint">On attend les autres…</p>`;return}
     if(d.phase==='rev'){
-      pv.innerHTML=`<div class="res ${d.ok?'ok':'ko'}"><div class="pts">${d.got?'+'+d.got:'0'}</div><div>${d.ok?'Bonne réponse !':d.mine?'Raté…':'Pas de réponse'}${d.yok?' · année bonne':''}</div><div class="o">${esc(d.correct)}</div><div class="hint" style="color:inherit;opacity:.8">${d.year} · ${esc(d.info)}</div></div><p class="hint">Tu es ${d.rank}${d.rank===1?'er':'e'} sur ${d.np}</p>`;return}
+      pv.innerHTML=`<div class="res ${d.ok?'ok':'ko'}"><div class="pts">${d.got?'+'+d.got:'0'}</div><div>${d.ok?'Bonne réponse !':d.mine?'Raté…':'Pas de réponse'}${d.yok?' · année bonne':''}</div><div class="o">${esc(d.correct)}</div><div class="hint" style="color:inherit;opacity:.8">${d.year} · ${esc(d.info)}</div></div><p class="hint">Tu es ${d.rank}${d.rank===1?'er':'e'} sur ${d.np}</p>${d.say?`<p class="hint" style="font-style:italic">DJ Vinyle : « ${esc(d.say)} »</p>`:''}`;return}
     if(d.phase==='end'){
       pv.innerHTML=`<h2>Bonne année !</h2>${(d.top||[]).map((x,k)=>`<p style="font-size:${22-k*2}px"><b>${['🥇','🥈','🥉'][k]} ${esc(x.n)}</b> · ${x.s} pts</p>`).join('')}<p class="hint">Ton score : ${d.score} pts · ${d.rank}${d.rank===1?'er':'e'} sur ${d.np}</p>`}
   }
