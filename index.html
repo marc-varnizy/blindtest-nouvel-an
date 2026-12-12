@@ -165,6 +165,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 .res .pts{font-family:Bungee,sans-serif;font-size:48px}
 .res .o{font-weight:800;font-size:22px;margin-top:6px}
 .hint{text-align:center;color:var(--soft);font-size:14px}
+.pnames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pnames button{min-height:56px;font-size:19px}
+.pnames button.sel{background:var(--gold);color:#3f0a1d;border-color:var(--gold)}
 </style>
 <div id="player" hidden>
   <div class="ph"><span class="me" id="pme">Blind test</span><span class="sc" id="psc"></span></div>
@@ -244,6 +247,7 @@ const ROUNDS=["Olá ! Première manche : les films. Accrochez-vous, je suis en f
 const INTRO=[["marc","Bonsoir. Bienvenue. … Tiphaine, à toi."],["tiphaine","Coucou mes chéris ! Oh là là, je suis trop contente que vous soyez tous là, vous êtes magnifiques ! Ce soir : trente-six extraits, trois manches, et dix animateurs. Nous ! Tony, à toi !"],["tony",ROUNDS[0]]];
 const OUTRO=[["karine","Silence ! Les résultats. Le grand vainqueur de ce blind test, c'est {n}, avec {s} points ! Obrigada à tous."],["laure","Bravo. Bonne année."],["tiphaine","Je vous aime tous, bonne année, des bisous, et Marc, tu ranges la cuisine !"],["marc","D'abord, je me sers un petit Charrette."]];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const NAMES=ORDER.map(k=>H[k].n).sort((a,b)=>a.localeCompare(b,'fr'));
 const DZ=[969252,3148811,93592720,2296192,576431,626417,3116046,7675403,80538212,906571,14552280,7675051,769477,906590,139873267,7337260,11344488,3773371,119551432,3667834,17955553,10569017,70727126,1907965,81670580,8134110,4588779,1436685,3773401,426623852,97642096,4588774,3773395,1263897672,108475686,1181039152];
 const jsonp=id=>new Promise(res=>{const cb='dz'+rid();const s=document.createElement('script');const t=setTimeout(()=>{res(null);s.remove()},8000);window[cb]=d=>{clearTimeout(t);res(d);delete window[cb];s.remove()};s.onerror=()=>{clearTimeout(t);res(null)};s.src='https://api.deezer.com/track/'+id+'?output=jsonp&callback='+cb;document.head.appendChild(s)});
 const yearOk=(i,y)=>y!=null&&(Math.abs(y-T[i][1])<=2||(ALT[i]&&Math.abs(y-ALT[i])<=2));
@@ -471,11 +475,13 @@ function player(){
   const pv=$('pv');
   function form(msg){
     pv.innerHTML=`<h2>Blind test du Nouvel An</h2><p>Films, séries et dessins animés 1980-2000</p>
-    <input type="text" id="pname" placeholder="Ton prénom" maxlength="24" autocomplete="nickname" value="${esc(me.name||'')}">
+    <p class="hint">Qui es-tu ?</p><div class="pnames">${NAMES.map(n=>`<button type="button" class="ghost${me.name===n?' sel':''}" data-n="${n}">${n}</button>`).join('')}<button type="button" class="ghost${me.name&&!NAMES.includes(me.name)?' sel':''}" data-n="">Autre…</button></div>
+    <input type="text" id="pname" placeholder="Ton prénom" maxlength="24" autocomplete="nickname" value="${esc(me.name||'')}" ${!me.name||NAMES.includes(me.name)?'hidden':''}>
     ${joinCode?'':`<input type="text" id="pcode" placeholder="Code de la partie" maxlength="6" autocapitalize="characters" value="${esc(code)}">`}
     <button class="gold" id="pjoin">Rejoindre la partie</button>${msg?`<p class="hint">${esc(msg)}</p>`:''}
     <p class="hint">Astuce : ajoute cette page à ton écran d'accueil pour l'ouvrir comme une appli.</p>`;
-    $('pjoin').onclick=()=>{const n=$('pname').value.trim();if(!n){$('pname').focus();return}me.name=n;if($('pcode'))code=$('pcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code){$('pcode').focus();return}me.code=code;save();join()};
+    pv.querySelector('.pnames').onclick=e=>{const b=e.target.closest('button');if(!b)return;pv.querySelectorAll('.pnames button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const n=b.dataset.n;if(n){$('pname').value=n;$('pname').hidden=true}else{$('pname').value='';$('pname').hidden=false;$('pname').focus()}};
+    $('pjoin').onclick=()=>{const n=$('pname').value.trim();if(!n){$('pname').hidden=false;$('pname').focus();return}me.name=n;if($('pcode'))code=$('pcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code){$('pcode').focus();return}me.code=code;save();join()};
   }
   function wait(msg){pv.innerHTML=`<h2>${esc(msg)}</h2>`}
   function hello(){up({t:'join',name:me.name});clearTimeout(waitT);waitT=setTimeout(()=>{if(!st){wait('En attente de l\'animateur…');pv.insertAdjacentHTML('beforeend','<p class="hint">Vérifie le code de la partie, ou attends que l\'écran animateur soit ouvert.</p><button class="ghost" id="pchg">Changer de code ou de prénom</button>');$('pchg').onclick=()=>{if(cli)cli.end(true);cli=null;clearInterval(beat);form()};waitT=setTimeout(hello,5000)}},6000)}
