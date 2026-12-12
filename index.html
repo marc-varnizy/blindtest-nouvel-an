@@ -53,6 +53,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 .big small{font-size:.3em;color:var(--soft)}
 .timer{height:14px;background:var(--line);border-radius:8px;overflow:hidden;margin:14px 0}
 .timer i{display:block;height:100%;background:var(--gold);width:100%}
+.vid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin:14px 0}
+.vid iframe,.vid #ytp{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vmask{position:absolute;inset:0;background:#000;color:var(--gold);display:grid;place-items:center;font-family:Bungee,sans-serif;font-size:clamp(18px,2.6vw,28px);text-align:center;padding:20px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
 .opt{border-radius:16px;padding:18px;font-weight:800;font-size:clamp(18px,2.2vw,26px);display:flex;gap:12px;align-items:center;min-height:84px;position:relative}
 .opt .k{font-family:Bungee,sans-serif;font-size:.9em;opacity:.7}
@@ -118,6 +121,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
         <div class="qh"><span class="chip" id="hround"></span><span class="note" id="hnextin" style="color:var(--gold);font-weight:700;font-size:16px"></span><span class="note" id="hcount"></span></div>
         <div class="big disp" id="hnum"></div>
         <div class="timer"><i id="hbar"></i></div>
+        <div class="vid" id="vid" hidden><div id="ytp"></div><div class="vmask" id="vmask">Écoutez bien… la vidéo arrive avec la réponse</div></div>
         <div class="opts" id="hopts"></div>
         <div class="reveal" id="hrev" hidden></div>
         <div class="ctrl">
@@ -178,14 +182,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 {
-const R=["Films","Séries","Dessins animés"];
+const R=["Films","Séries","Dessins animés","Publicités"];
 const T=[
 ["SOS Fantômes",1984,"Ghostbusters · Ray Parker Jr."],["Pulp Fiction",1994,"Misirlou · Dick Dale"],["Dirty Dancing",1987,"(I've Had) The Time of My Life · Bill Medley & Jennifer Warnes"],["Jurassic Park",1993,"Thème principal · John Williams"],["Rocky III",1982,"Eye of the Tiger · Survivor"],["Men in Black",1997,"Men in Black · Will Smith"],["Retour vers le futur",1985,"The Power of Love · Huey Lewis & The News"],["Bodyguard",1992,"I Will Always Love You · Whitney Houston"],["Le Flic de Beverly Hills",1984,"Axel F · Harold Faltermeyer"],["Flashdance",1983,"Flashdance… What a Feeling · Irene Cara"],["Titanic",1997,"My Heart Will Go On · Céline Dion"],["Top Gun",1986,"Danger Zone · Kenny Loggins"],
 ["Friends",1994,"I'll Be There for You · The Rembrandts"],["Deux flics à Miami",1984,"Miami Vice Theme · Jan Hammer"],["Le Prince de Bel-Air",1990,"Yo Home to Bel-Air · The Fresh Prince"],["Twin Peaks",1990,"Twin Peaks Theme · Angelo Badalamenti"],["Alerte à Malibu",1989,"I'm Always Here · Jimi Jamison"],["K 2000",1982,"Générique · Stu Phillips & Glen A. Larson"],["X-Files",1993,"Générique · Mark Snow"],["Dawson",1998,"I Don't Want to Wait · Paula Cole"],["L'Agence tous risques",1983,"Générique · Mike Post & Pete Carpenter"],["Beverly Hills 90210",1990,"Générique · John E. Davis"],["Ally McBeal",1997,"Searchin' My Soul · Vonda Shepard"],["Magnum",1980,"Générique · Mike Post"],
-["Inspecteur Gadget",1983,"Générique français"],["Les Chevaliers du Zodiaque",1986,"Générique · Bernard Minet (France 1988)"],["Aladdin",1992,"Ce rêve bleu · Karine Costa & Daniel Lévi"],["Olive et Tom",1983,"Générique français (France 1988)"],["Les Simpson",1989,"Générique · Danny Elfman"],["Les Mystérieuses Cités d'or",1982,"Générique français (France 1983)"],["Dragon Ball Z",1989,"Générique · Ariane (France 1990)"],["La Petite Sirène",1989,"Sous l'océan · Henri Salvador"],["Ulysse 31",1981,"Générique français"],["Pokémon",1997,"Attrapez-les tous (France 1999)"],["Les Tortues Ninja",1987,"Générique"],["Il était une fois… la vie",1987,"Hymne à la vie · Michel Legrand"]];
+["Inspecteur Gadget",1983,"Générique français"],["Les Chevaliers du Zodiaque",1986,"Générique · Bernard Minet (France 1988)"],["Aladdin",1992,"Ce rêve bleu · Karine Costa & Daniel Lévi"],["Olive et Tom",1983,"Générique français (France 1988)"],["Les Simpson",1989,"Générique · Danny Elfman"],["Les Mystérieuses Cités d'or",1982,"Générique français (France 1983)"],["Dragon Ball Z",1989,"Générique · Ariane (France 1990)"],["La Petite Sirène",1989,"Sous l'océan · Henri Salvador"],["Ulysse 31",1981,"Générique français"],["Pokémon",1997,"Attrapez-les tous (France 1999)"],["Les Tortues Ninja",1987,"Générique"],["Il était une fois… la vie",1987,"Hymne à la vie · Michel Legrand"],
+["Orangina",1984,"Publicité « Secouez-moi »"],["Ferrero Rocher",1996,"Publicité « Les réceptions de l'ambassadeur »"],["Vedette",1980,"Publicité « Le rinçage de la Mère Denis »"],["Danette",1986,"Publicité « On se lève tous pour Danette »"],["Kinder Surprise",1995,"Publicité « On t'a dit une seule chose »"],["Tang",1983,"Publicité Tang"],["Perrier",1990,"Publicité « La lionne »"],["Ricoré",1982,"Publicité « L'ami du petit déjeuner »"],["Banga",1980,"Publicité avec Richard Gotainer"],["Dim",1983,"Publicité « La ballade »"],["Carambar",1986,"Publicité « La piscine »"],["Évian",1998,"Publicité « Les bébés nageurs »"]];
+const AD=["Zye18aHtThU","HFBu-FHENbE","qmUuYvaco08","xczXq_Q4ZRU","UnYhgCT2Db8","UutXQoPpMEA","1Sz8LtIR73I","r0IWHVNE0s0","2k-T86_h_vE","9pp-WgXyy1c","DCOmHRU-ATs","RYIypSr7PKM"];
+const isAd=i=>i>=36;
 // Années alternatives acceptées (sortie en France pour les DA japonais)
-const ALT={25:1988,27:1988,29:1983,30:1990,33:1999};
-const EXTRA=[["Les Goonies","Gremlins","E.T.","Indiana Jones","Le Grand Bleu","Les Visiteurs","Matrix","Forrest Gump"],["Code Quantum","Mac Gyver","Sauvés par le gong","Hélène et les garçons","Urgences","Seinfeld","Dallas","Arabesque"],["Les Schtroumpfs","Goldorak","Capitaine Flam","Le Roi Lion","Jem et les Hologrammes","Babar","Ranma ½","Sailor Moon"]];
+const ALT={25:1988,27:1988,29:1983,30:1990,33:1999,47:2000};
+const EXTRA=[["Les Goonies","Gremlins","E.T.","Indiana Jones","Le Grand Bleu","Les Visiteurs","Matrix","Forrest Gump"],["Code Quantum","Mac Gyver","Sauvés par le gong","Hélène et les garçons","Urgences","Seinfeld","Dallas","Arabesque"],["Les Schtroumpfs","Goldorak","Capitaine Flam","Le Roi Lion","Jem et les Hologrammes","Babar","Ranma ½","Sailor Moon"],["Oasis","Nutella","Coca-Cola","Pepsi","Vittel","Nesquik","Banania","Petit Écolier","Bonne Maman","Président"]];
 const N=T.length,rd=i=>Math.floor(i/12),L="ABCD";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -242,8 +249,20 @@ const QUIP=[
 "Ulysse 31 ! Perdu dans l'espace, très loin de chez lui… Christelle, si un jour je me perds, cherche du côté du bar. {ting}",
 "Pokémon. Attrapez-les tous. Moi, j'attrape la bûche.",
 "Les Tortues Ninja ! Quatre tortues qui vivent dans les égouts. Moi, une tortue, je la double à moto.",
-"Il était une fois… la vie. On y apprend ce que le corps fait de l'alcool. Miguel, je te prêterai la cassette."];
-const ROUNDS=["Olá ! Première manche : les films. Accrochez-vous, je suis en forme ce soir.","Deuxième manche : les séries télé ! Installez-vous dans le canapé… et admirez-moi. {ting}","Dernière manche : les dessins animés ! Retour aux mercredis après-midi. Moi, à l'époque, je les regardais en rêvant de moto."];
+"Il était une fois… la vie. On y apprend ce que le corps fait de l'alcool. Miguel, je te prêterai la cassette.",
+"Orangina ! Il faut secouer la bouteille avant de la boire. Moi, je la secoue, je la regarde… et je la laisse à moitié pleine.",
+"Ferrero Rocher ! L'ambassadeur nous gâte… Cyrille, on ne prend pas toute la pyramide d'un coup, merci.",
+"La Mère Denis ! Elle disait que c'était bien vrai. Moi aussi, je dis des choses vraies : le Charrette, c'est la vie. Et je vous aime tous. Même Tony. Même ses blagues. Non, pas ses blagues.",
+"Danette ! On se lève tous… d'ailleurs, levez-vous, on va danser ! Non ? Bon, restez assis, c'est bien aussi, je vous aime quand même !",
+"Kinder Surprise ! Quelle est la différence entre un œuf Kinder et mes blagues ? Dans l'œuf Kinder, il y a une surprise. {cri}",
+"Tang ! La boisson des astronautes. Greg, même en apesanteur, tu ne finirais pas ton verre. Je te vois.",
+"Perrier, la lionne ! Une femme qui rugit pour une bouteille d'eau… Christelle, c'est toi quand je me ressers. {ting}",
+"Ricoré. Le petit déjeuner. Demain, il sera tard.",
+"Banga ! Il faut secouer pour avoir la pulpe. Comme ma moto le matin, quand elle ne veut pas démarrer.",
+"Dim. Une musique tellement célèbre que Miguel la fredonne chaque fois qu'il va au bar. Je t'entends, Miguel.",
+"Carambar ! Et ses blagues sur les papiers. Tony, c'est là que tu fais tes courses ?",
+"Évian, les bébés nageurs ! Trop mignons. Cyrille, toi aussi, tu nages comme ça… sauf que toi, on ne te filme pas."];
+const ROUNDS=["Olá ! Première manche : les films. Accrochez-vous, je suis en forme ce soir.","Deuxième manche : les séries télé ! Installez-vous dans le canapé… et admirez-moi. {ting}","Dernière manche : les dessins animés ! Retour aux mercredis après-midi. Moi, à l'époque, je les regardais en rêvant de moto.","Dernière manche bonus : les publicités ! Écran noir, on écoute d'abord. La vidéo, c'est pour la réponse. Comme ma bière : on la regarde, on n'y touche pas."];
 const INTRO=[["marc","Bonsoir. Bienvenue. … Tiphaine, à toi."],["tiphaine","Coucou mes chéris ! Oh là là, je suis trop contente que vous soyez tous là, vous êtes magnifiques ! Ce soir : trente-six extraits, trois manches, et dix animateurs. Nous ! Tony, à toi !"],["tony",ROUNDS[0]]];
 const OUTRO=[["karine","Silence ! Les résultats. Le grand vainqueur de ce blind test, c'est {n}, avec {s} points ! Obrigada à tous."],["laure","Bravo. Bonne année."],["tiphaine","Je vous aime tous, bonne année, des bisous, et Marc, tu ranges la cuisine !"],["marc","D'abord, je me sers un petit Charrette."]];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -275,13 +294,20 @@ function host(){
   const stat=(t,ok)=>{$('hstat').textContent=t;$('hstat').className='status '+(ok?'ok':'ko')};
   const audio=new Audio();audio.preload='auto';let pvFor=-1,pvState='';
   const snd=t=>{$('hsnd').textContent=t};
+  let yt=null,ytReady=false,ytWant=null;
+  function ytMake(){if(yt||!window.YT||!YT.Player)return;yt=new YT.Player('ytp',{width:'100%',height:'100%',playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0},events:{onReady:()=>{ytReady=true;if(ytWant!=null)ytCue(ytWant)},onStateChange:e=>{if(e.data===0)$('hmute').hidden=true}}})}
+  function ytLoad(){if(window.YT&&YT.Player){ytMake();return}if($('ytapi'))return;window.onYouTubeIframeAPIReady=ytMake;const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
+  function ytCue(i){ytWant=i;if(!ytReady){ytLoad();return}try{yt.cueVideoById({videoId:AD[i-36],startSeconds:0});if(pvFor===i){pvState='ok';snd('Pub prête')}}catch(e){}}
+  function duck(on){audio.volume=on?.25:1;try{if(yt&&ytReady)yt.setVolume(on?25:100)}catch(e){}}
   async function preload(i){
+    $('vid').hidden=!isAd(i);$('vmask').hidden=false;
+    if(isAd(i)){audio.pause();pvFor=i;pvState='loading';snd('Chargement de la pub…');ytCue(i);setTimeout(()=>{if(pvFor===i&&pvState==='loading'){pvState='fail';snd('Pub indisponible')}},10000);return}
     if(S.auto===false){snd('');return}
     pvFor=i;snd('Chargement de l\'extrait…');
     const d=await jsonp(DZ[i]);if(pvFor!==i)return;pvState=d&&d.preview?'ok':'fail';
     if(d&&d.preview){audio.src=d.preview;audio.load();snd('Extrait prêt')}else{pvFor=-1;snd('Extrait indisponible : lance-le sur Deezer')}
   }
-  function stopSound(){audio.pause();$('hmute').hidden=true}
+  function stopSound(){audio.pause();try{if(yt&&ytReady)yt.pauseVideo()}catch(e){}$('hmute').hidden=true}
   audio.onended=()=>{$('hmute').hidden=true};
   let autoT=null,autoTk=null,autoAt=0;
   function autoClear(){clearTimeout(autoT);clearInterval(autoTk);$('hnextin').textContent=''}
@@ -310,11 +336,11 @@ function host(){
     S.lastSay=seq.map(([h,t])=>H[h].n+' : « '+clean(t)+' »').join(' ');
     if(S.mc===false){hideMc();speaking=false;return}
     for(const [h,t] of seq){const disp=clean(t);t.split(/(\{ting\}|\{cri\})/).forEach(part=>{part=part.trim();if(!part)return;if(part[0]==='{')Q.push({h,fx:part.slice(1,-1),disp});else Q.push({h,t:part,disp})})}
-    speaking=true;audio.volume=.25;step(id);
+    speaking=true;duck(1);step(id);
   }
   function step(id){
     if(id!==spId)return;const a=Q.shift();
-    if(!a){speaking=false;$('mc').classList.remove('talk');audio.volume=1;return}
+    if(!a){speaking=false;$('mc').classList.remove('talk');duck(0);return}
     showHost(a.h,a.disp);
     if(a.fx){$('mc').classList.remove('talk');fx(a.fx).then(()=>step(id));return}
     $('mc').classList.add('talk');
@@ -423,14 +449,15 @@ function host(){
     // annule les points déjà donnés si on rejoue l'extrait
     if(S.ans[i])for(const [pid,a] of Object.entries(S.ans[i]))if(S.done[i]&&S.players[pid])S.players[pid].s-=a.pts;
     S.ans[i]={};S.done[i]=false;
-    if(S.auto!==false&&pvFor===i&&audio.src){try{audio.currentTime=0}catch(e){}audio.play().then(()=>{$('hmute').hidden=false}).catch(()=>snd('Son bloqué par le navigateur : clique sur la page puis relance'))}
+    if(isAd(i)){$('vid').hidden=false;$('vmask').hidden=false;if(ytReady){try{yt.seekTo(0,true);yt.unMute();yt.setVolume(100);yt.playVideo();$('hmute').hidden=false}catch(e){}}}
+    else if(S.auto!==false&&pvFor===i&&audio.src){try{audio.currentTime=0}catch(e){}audio.play().then(()=>{$('hmute').hidden=false}).catch(()=>snd('Son bloqué par le navigateur : clique sur la page puis relance'))}
     S.phase='q';t0=Date.now();endAt=t0+S.dur*1000;save();renderQ();pushAll();
     clearInterval(tick);tick=setInterval(()=>{const left=endAt-Date.now();$('hbar').style.width=Math.max(0,left/(S.dur*1000)*100)+'%';if(left<=0)reveal()},100);
   }
   function reveal(){
     if(S.phase!=='q')return;clearInterval(tick);const pl=(rank()[0]||{}).pid;
     const i=S.cur;for(const [pid,a] of Object.entries(S.ans[i]||{}))if(S.players[pid])S.players[pid].s+=a.pts;
-    S.done[i]=true;S.phase='rev';say(comment(i,S.ans[i]||{},pl));save();renderQ();pushAll();autoSched();
+    S.done[i]=true;S.phase='rev';if(isAd(i)){$('vmask').hidden=true;try{const st=yt.getPlayerState();if(st===0||st===5||st===-1){yt.seekTo(0,true);yt.playVideo()}}catch(e){}}say(comment(i,S.ans[i]||{},pl));save();renderQ();pushAll();autoSched();
   }
   function goto(i){clearInterval(tick);stopSound();S.cur=i;S.phase='wait';if(i%12===0)say(i===0?INTRO:[[ORDER[i%10],ROUNDS[rd(i)]]]);else hideMc();save();renderQ();pushAll();preload(i);autoSched()}
   function podium(){
