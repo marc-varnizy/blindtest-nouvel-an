@@ -298,6 +298,7 @@ function host(){
   function ytMake(){if(yt||!window.YT||!YT.Player)return;yt=new YT.Player('ytp',{width:'100%',height:'100%',playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0},events:{onReady:()=>{ytReady=true;if(ytWant!=null)ytCue(ytWant)},onStateChange:e=>{if(e.data===0)$('hmute').hidden=true}}})}
   function ytLoad(){if(window.YT&&YT.Player){ytMake();return}if($('ytapi'))return;window.onYouTubeIframeAPIReady=ytMake;const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
   function ytCue(i){ytWant=i;if(!ytReady){ytLoad();return}try{yt.cueVideoById({videoId:AD[i-36],startSeconds:0});if(pvFor===i){pvState='ok';snd('Pub prête')}}catch(e){}}
+  function adPlaying(){try{return !!(yt&&ytReady&&yt.getPlayerState()===1)}catch(e){return false}}
   function duck(on){audio.volume=on?.25:1;try{if(yt&&ytReady)yt.setVolume(on?25:100)}catch(e){}}
   async function preload(i){
     $('vid').hidden=!isAd(i);$('vmask').hidden=false;
@@ -317,7 +318,7 @@ function host(){
     if(S.phase==='wait'){ms=5000;lab=`Extrait ${S.cur+1} dans `;next=function f(){if(S.auto!==false&&pvState==='loading'){autoT=setTimeout(f,500);return}go()}}
     else if(S.phase==='rev'){const fin=S.cur%12===11;ms=fin?15000:9000;lab=fin?(S.cur===N-1?'Podium dans ':`Fin de la manche ${rd(S.cur)+1} ! Suite dans `):'Suite dans ';next=()=>{if(S.cur===N-1)podium();else goto(S.cur+1)}}
     else return;
-    autoAt=Date.now()+ms;const run=()=>{if(speaking){autoT=setTimeout(run,500);return}clearInterval(autoTk);$('hnextin').textContent='';next()};autoT=setTimeout(run,ms);
+    autoAt=Date.now()+ms;const run=()=>{if(speaking||(S.phase==='rev'&&isAd(S.cur)&&adPlaying())){autoT=setTimeout(run,500);return}clearInterval(autoTk);$('hnextin').textContent='';next()};autoT=setTimeout(run,ms);
     const upd=()=>{$('hnextin').textContent=lab+Math.max(0,Math.ceil((autoAt-Date.now())/1000))+' s'};upd();autoTk=setInterval(upd,250);
   }
   let speaking=false,spT=null,spId=0,Q=[],AC=null;
@@ -457,7 +458,7 @@ function host(){
   function reveal(){
     if(S.phase!=='q')return;clearInterval(tick);const pl=(rank()[0]||{}).pid;
     const i=S.cur;for(const [pid,a] of Object.entries(S.ans[i]||{}))if(S.players[pid])S.players[pid].s+=a.pts;
-    S.done[i]=true;S.phase='rev';if(isAd(i)){$('vmask').hidden=true;try{const st=yt.getPlayerState();if(st===0||st===5||st===-1){yt.seekTo(0,true);yt.playVideo()}}catch(e){}}say(comment(i,S.ans[i]||{},pl));save();renderQ();pushAll();autoSched();
+    S.done[i]=true;S.phase='rev';if(isAd(i)){$('vmask').hidden=true;try{yt.seekTo(0,true);yt.playVideo();$('hmute').hidden=false}catch(e){}}say(comment(i,S.ans[i]||{},pl));save();renderQ();pushAll();autoSched();
   }
   function goto(i){clearInterval(tick);stopSound();S.cur=i;S.phase='wait';if(i%12===0)say(i===0?INTRO:[[ORDER[i%10],ROUNDS[rd(i)]]]);else hideMc();save();renderQ();pushAll();preload(i);autoSched()}
   function podium(){
