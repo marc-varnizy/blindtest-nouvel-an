@@ -123,6 +123,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
             <div class="code" id="hcode">······</div>
             <p class="url" id="hurl"></p>
             <p class="note">Les extraits Deezer de 30 secondes se jouent tout seuls sur cet écran : branche l'ordinateur sur la télé ou une enceinte. Les joueurs répondent pendant que la musique tourne.</p>
+            <div class="set" id="hqbox"><label for="hqpr">Questions par manche</label><input id="hqpr" type="number" min="3" max="12" value="12"><span class="note">tirées au hasard à chaque partie, soit <b id="hqtot">48</b> extraits en 4 manches</span></div>
             <div class="ctrl"><button class="gold" id="hstartauto">▶ Partie automatique</button><button class="ghost" id="hstart">Mode animateur</button><button class="ghost" id="hshowq" hidden>Revenir au jeu</button></div>
           </div>
         </div>
@@ -200,11 +201,11 @@ const T=[
 ["Inspecteur Gadget",1983,"Générique français"],["Les Chevaliers du Zodiaque",1986,"Générique · Bernard Minet (France 1988)"],["Aladdin",1992,"Ce rêve bleu · Karine Costa & Daniel Lévi"],["Olive et Tom",1983,"Générique français (France 1988)"],["Les Simpson",1989,"Générique · Danny Elfman"],["Les Mystérieuses Cités d'or",1982,"Générique français (France 1983)"],["Dragon Ball Z",1989,"Générique · Ariane (France 1990)"],["La Petite Sirène",1989,"Sous l'océan · Henri Salvador"],["Ulysse 31",1981,"Générique français"],["Pokémon",1997,"Attrapez-les tous (France 1999)"],["Les Tortues Ninja",1987,"Générique"],["Il était une fois… la vie",1987,"Hymne à la vie · Michel Legrand"],
 ["Orangina",1984,"Publicité « Secouez-moi »"],["Ferrero Rocher",1996,"Publicité « Les réceptions de l'ambassadeur »"],["Vedette",1980,"Publicité « Le rinçage de la Mère Denis »"],["Danette",1986,"Publicité « On se lève tous pour Danette »"],["Kinder Surprise",1995,"Publicité « On t'a dit une seule chose »"],["Tang",1983,"Publicité Tang"],["Perrier",1990,"Publicité « La lionne »"],["Ricoré",1982,"Publicité « L'ami du petit déjeuner »"],["Banga",1980,"Publicité avec Richard Gotainer"],["Dim",1983,"Publicité « La ballade »"],["Carambar",1986,"Publicité « La piscine »"],["Évian",1998,"Publicité « Les bébés nageurs »"]];
 const AD=["Zye18aHtThU","HFBu-FHENbE","qmUuYvaco08","xczXq_Q4ZRU","UnYhgCT2Db8","UutXQoPpMEA","1Sz8LtIR73I","r0IWHVNE0s0","2k-T86_h_vE","9pp-WgXyy1c","DCOmHRU-ATs","RYIypSr7PKM"];
-const isAd=i=>i>=36;
+const isAd=i=>!!ADP[i];
 // Années alternatives acceptées (sortie en France pour les DA japonais)
 const ALT={25:1988,27:1988,29:1983,30:1990,33:1999,47:2000};
 const EXTRA=[["Les Goonies","Gremlins","E.T.","Indiana Jones","Le Grand Bleu","Les Visiteurs","Matrix","Forrest Gump"],["Code Quantum","Mac Gyver","Sauvés par le gong","Hélène et les garçons","Urgences","Seinfeld","Dallas","Arabesque"],["Les Schtroumpfs","Goldorak","Capitaine Flam","Le Roi Lion","Jem et les Hologrammes","Babar","Ranma ½","Sailor Moon"],["Oasis","Nutella","Coca-Cola","Pepsi","Vittel","Nesquik","Banania","Petit Écolier","Bonne Maman","Président"]];
-const N=T.length,rd=i=>Math.floor(i/12),L="ABCD";
+let N=T.length,QPR=12;const rd=i=>Math.floor(i/QPR),L="ABCD";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -299,6 +300,16 @@ const yearOk=(i,y)=>y!=null&&(Math.abs(y-T[i][1])<=2||(ALT[i]&&Math.abs(y-ALT[i]
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function makeOpts(i){if(DIST[i])return shuffle([T[i][0]].concat(DIST[i]));const r=rd(i),pool=T.slice(r*12,r*12+12).map(t=>t[0]).filter(n=>n!==T[i][0]).concat(EXTRA[r]);return shuffle([T[i][0]].concat(shuffle(pool).slice(0,3)))}
 
+const RH=["tony","miguel","cyrille","greg"];
+const ORIG={T:T.slice(),DZ:DZ.slice(),QUIP:QUIP.slice(),DIST:DIST.slice(),ALT:Object.assign({},ALT)};
+let SEQ=T.map((_,k)=>k);const ADP=T.map((_,k)=>k>=36?AD[k-36]:null);
+const INTRO_T=INTRO[1][1];
+function applySeq(seq,q){SEQ=seq.slice();QPR=q;N=seq.length;
+  const put=(a,f)=>{a.length=0;seq.forEach(k=>a.push(f(k)))};
+  put(T,k=>ORIG.T[k]);put(DZ,k=>ORIG.DZ[k]);put(QUIP,k=>ORIG.QUIP[k]);put(DIST,k=>ORIG.DIST[k]);put(ADP,k=>k>=36?AD[k-36]:null);
+  for(const k in ALT)delete ALT[k];seq.forEach((k,p)=>{if(ORIG.ALT[k])ALT[p]=ORIG.ALT[k]});
+  INTRO[1][1]=INTRO_T.replace('quarante-huit',String(N))}
+function drawSeq(q){const seq=[];for(let r=0;r<4;r++)seq.push(...shuffle(Array.from({length:12},(_,k)=>r*12+k)).slice(0,q));return seq}
 const params=new URLSearchParams(location.search);
 const joinCode=(params.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const forcePlayer=params.has('jouer');
@@ -311,6 +322,7 @@ function host(){
   if(!S){S={code:Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join(''),cur:0,phase:'lobby',players:{},ans:{},opts:{},done:{},dur:20}}
   const save=()=>ls.set('bt-host',S);
   S.autoplay=false;
+  if(S.seq&&S.seq.length)applySeq(S.seq,S.qpr||12);
   const seen={};let cli,t0=0,tick=null,endAt=0;
   const base=topic(S.code),online=pid=>Date.now()-(seen[pid]||0)<30000;
   const url=location.origin+location.pathname+'?s='+S.code;
@@ -323,7 +335,7 @@ function host(){
   let yt=null,ytReady=false,ytWant=null;
   function ytMake(){if(yt||!window.YT||!YT.Player)return;yt=new YT.Player('ytp',{width:'100%',height:'100%',playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0},events:{onReady:()=>{ytReady=true;if(ytWant!=null)ytCue(ytWant)},onStateChange:e=>{if(e.data===0)$('hmute').hidden=true}}})}
   function ytLoad(){if(window.YT&&YT.Player){ytMake();return}if($('ytapi'))return;window.onYouTubeIframeAPIReady=ytMake;const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
-  function ytCue(i){ytWant=i;if(!ytReady){ytLoad();return}try{yt.cueVideoById({videoId:AD[i-36],startSeconds:0});if(pvFor===i){pvState='ok';snd('Pub prête')}}catch(e){}}
+  function ytCue(i){ytWant=i;if(!ytReady){ytLoad();return}try{yt.cueVideoById({videoId:ADP[i],startSeconds:0});if(pvFor===i){pvState='ok';snd('Pub prête')}}catch(e){}}
   function adPlaying(){try{return !!(yt&&ytReady&&yt.getPlayerState()===1)}catch(e){return false}}
   function duck(on){audio.volume=on?.25:1;try{if(yt&&ytReady)yt.setVolume(on?25:100)}catch(e){}}
   async function preload(i){
@@ -342,7 +354,7 @@ function host(){
     autoClear();if(!S.autoplay)return;
     let ms,next,lab;
     if(S.phase==='wait'){ms=5000;lab=`Extrait ${S.cur+1} dans `;next=function f(){if(S.auto!==false&&pvState==='loading'){autoT=setTimeout(f,500);return}go()}}
-    else if(S.phase==='rev'){const fin=S.cur%12===11;ms=fin?15000:9000;lab=fin?(S.cur===N-1?'Podium dans ':`Fin de la manche ${rd(S.cur)+1} ! Suite dans `):'Suite dans ';next=()=>{if(S.cur===N-1)podium();else goto(S.cur+1)}}
+    else if(S.phase==='rev'){const fin=S.cur%QPR===QPR-1;ms=fin?15000:9000;lab=fin?(S.cur===N-1?'Podium dans ':`Fin de la manche ${rd(S.cur)+1} ! Suite dans `):'Suite dans ';next=()=>{if(S.cur===N-1)podium();else goto(S.cur+1)}}
     else return;
     autoAt=Date.now()+ms;const run=()=>{if(speaking||(S.phase==='rev'&&isAd(S.cur)&&adPlaying())){autoT=setTimeout(run,500);return}clearInterval(autoTk);$('hnextin').textContent='';next()};autoT=setTimeout(run,ms);
     const upd=()=>{$('hnextin').textContent=lab+Math.max(0,Math.ceil((autoAt-Date.now())/1000))+' s'};upd();autoTk=setInterval(upd,250);
@@ -379,7 +391,7 @@ function host(){
     u.onend=nx;u.onerror=nx;speechSynthesis.speak(u);
   }
   function comment(i,A,prev){
-    const h=ORDER[i%10],me=pidOf(h),X=H[h];
+    const h=ORDER[SEQ[i]%10],me=pidOf(h),X=H[h];
     const nm=p=>S.players[p]?S.players[p].n:'quelqu\'un';
     const ok=Object.entries(A).filter(([,a])=>a.ok).sort((x,y)=>x[1].e-y[1].e);
     let r;
@@ -391,7 +403,7 @@ function host(){
     if(h==='karine'&&!QUIP[i].includes('Greg, je te vois')){const g=pidOf('greg');if(g&&A[g]&&!A[g].ok)r+=' Greg, je te vois.'}
     const lead=rank()[0];if(lead&&prev&&lead.pid!==prev&&lead.s>0)r+=' Nouveau leader au classement : '+lead.n+' !';
     let s=r+' '+QUIP[i];
-    if(i%12===11&&i<N-1)s+=' Et c\'est la fin de la manche '+(rd(i)+1)+' !';
+    if(i%QPR===QPR-1&&i<N-1)s+=' Et c\'est la fin de la manche '+(rd(i)+1)+' !';
     return [[h,s]];
   }
   function setAuto(on){S.autoplay=on;$('hautoplay').textContent=on?'⏸ Pause':'Mode automatique';$('hautoplay').className=on?'gold':'ghost';if(on)autoSched();else autoClear()}
@@ -486,7 +498,7 @@ function host(){
     const i=S.cur;for(const [pid,a] of Object.entries(S.ans[i]||{}))if(S.players[pid])S.players[pid].s+=a.pts;
     S.done[i]=true;S.phase='rev';if(isAd(i)){$('vmask').hidden=true;setTimeout(()=>document.querySelector('.hg').scrollIntoView({behavior:'smooth',block:'start'}),150);try{yt.seekTo(0,true);yt.playVideo();$('hmute').hidden=false}catch(e){}}say(comment(i,S.ans[i]||{},pl));save();renderQ();pushAll();autoSched();
   }
-  function goto(i){clearInterval(tick);stopSound();S.cur=i;S.phase='wait';if(i%12===0)say(i===0?INTRO:[[ORDER[i%10],ROUNDS[rd(i)]]]);else hideMc();save();renderQ();pushAll();preload(i);autoSched()}
+  function goto(i){clearInterval(tick);stopSound();S.cur=i;S.phase='wait';if(i%QPR===0)say(i===0?INTRO:[[RH[rd(i)],ROUNDS[rd(i)]]]);else hideMc();save();renderQ();pushAll();preload(i);autoSched()}
   function podium(){
     clearInterval(tick);stopSound();autoClear();S.autoplay=false;S.phase='end';save();show('pod');
     {const w=rank()[0];if(w)say(OUTRO.map(([h,t])=>[h,t.replace('{n}',w.n).replace('{s}',w.s)]))}
@@ -495,11 +507,13 @@ function host(){
     $('hback').onclick=()=>{S.phase=S.done[S.cur]?'rev':'wait';save();renderQ();pushAll();setAuto(false)};
     renderBoard();pushAll();
   }
-  $('hstart').onclick=()=>{if(S.phase==='lobby'){S.phase='wait';save()}if(S.phase==='wait'&&S.cur===0)say(INTRO);renderQ();pushAll()};
+  $('hstart').onclick=()=>{if(S.phase==='lobby')newDraw();if(S.phase==='wait'&&S.cur===0)say(INTRO);renderQ();pushAll()};
   $('hshowq').onclick=()=>renderQ();
   $('hqr').onclick=()=>{show('lobby');$('hstart').hidden=true;$('hstartauto').hidden=true;$('hshowq').hidden=false};
-  $('hstartauto').onclick=()=>{if(S.phase==='lobby'){S.phase='wait';save()}if(S.phase==='wait'&&S.cur===0)say(INTRO);renderQ();pushAll();setAuto(true)};
+  $('hstartauto').onclick=()=>{if(S.phase==='lobby')newDraw();if(S.phase==='wait'&&S.cur===0)say(INTRO);renderQ();pushAll();setAuto(true)};
   $('hautoplay').onclick=()=>setAuto(!S.autoplay);
+  function newDraw(){const q=Math.max(3,Math.min(12,Math.round(+$('hqpr').value)||12));S.qpr=q;S.seq=drawSeq(q);applySeq(S.seq,q);S.cur=0;S.phase='wait';S.ans={};S.opts={};S.done={};save();$('hqbox').hidden=true;preload(0)}
+  $('hqpr').value=S.qpr||12;const qtot=()=>{$('hqtot').textContent=4*Math.max(3,Math.min(12,Math.round(+$('hqpr').value)||12))};qtot();$('hqpr').oninput=qtot;$('hqbox').hidden=S.phase!=='lobby';
   $('hmc').checked=S.mc!==false;
   $('hmc').onchange=()=>{S.mc=$('hmc').checked;save();if(!S.mc){spId++;speaking=false;if(window.speechSynthesis)speechSynthesis.cancel();hideMc();audio.volume=1}};
   function vlist(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)).sort((a,b)=>(/Natural/.test(b.name)-/Natural/.test(a.name))||a.name.localeCompare(b.name));if(!vs.length)return;if($('vlist').contains(document.activeElement))return;
@@ -516,7 +530,7 @@ function host(){
   $('hdots').onclick=e=>{const b=e.target.closest('button');if(b&&S.phase!=='q')goto(+b.dataset.i)};
   $('hend').onclick=podium;
   function bindReset(){$('hreset').onclick=()=>{$('hresetbox').innerHTML='<div class="confirm"><span>Effacer joueurs et scores ?</span><button id="hry" class="gold">Oui</button><button id="hrn" class="ghost">Annuler</button></div>';
-    $('hry').onclick=()=>{const code=S.code;S={code,cur:0,phase:'lobby',players:{},ans:{},opts:{},done:{},dur:S.dur,voice:S.voice,mc:S.mc,auto:S.auto};save();bcast({t:'reset'});location.reload()};
+    $('hry').onclick=()=>{const code=S.code;S={code,cur:0,phase:'lobby',players:{},ans:{},opts:{},done:{},dur:S.dur,qpr:S.qpr,voice:S.voice,mc:S.mc,auto:S.auto};save();bcast({t:'reset'});location.reload()};
     $('hrn').onclick=()=>{$('hresetbox').innerHTML='<button class="ghost" id="hreset">Nouvelle partie</button>';bindReset()}}}
   bindReset();
   if(S.phase==='q'){S.phase='wait'}
