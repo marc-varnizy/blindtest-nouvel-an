@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blind test 1990-2026</title>
+<meta name="theme-color" content="#5b0f2a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blind test">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1c0710;--band:#5b0f2a;--band2:#3f0a1d;--ink:#f6e9d4;--soft:#c9a9a0;--line:#4a1a2a;--gold:#f3c35b;--cyan:#2fc6c9;--pink:#ff5d8f;--green:#3ccf8e;--red:#ff6b5b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,.disp{font-family:Bungee,Outfit,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;font-size:17px}
+button{min-height:48px;border-radius:14px;border:2px solid transparent;padding:10px 18px;cursor:pointer;font-weight:700;color:inherit;background:var(--band)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.gold{background:var(--gold);color:#3f0a1d}.ghost{background:transparent;border-color:var(--line)}
+.note{font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+.c0{background:var(--gold);color:#3f0a1d}.c1{background:var(--cyan);color:#06292a}.c2{background:var(--pink);color:#3a0716}.c3{background:var(--green);color:#06291a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ HOST ============ -->
+<style>
+#host{max-width:none;margin:0;padding:16px clamp(16px,2vw,32px)}
+.hb{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.hb h1{color:var(--gold);font-size:clamp(26px,3.6vw,40px)}
+.status{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--band2)}
+.status.ok{color:var(--green)}.status.ko{color:var(--red)}
+.hg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
+.hg.ad{grid-template-columns:minmax(0,3fr) minmax(240px,1fr)}
+.hg.ad .big{font-size:44px}
+.hg.ad .mc{flex-direction:column;align-items:center;text-align:center;margin-bottom:18px}
+.hg.ad .mc .av{width:150px;height:150px}
+.hg.ad .mc p{font-size:17px}
+@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--band2);border-radius:22px;padding:22px}
+.lobby{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:640px){.lobby{grid-template-columns:minmax(0,1fr)}}
+#qr{background:#fff;border-radius:16px;padding:12px;width:min(300px,70vw);aspect-ratio:1}
+#qr svg,#qr img{width:100%;height:100%;display:block}
+.code{font-family:Bungee,sans-serif;font-size:clamp(38px,6vw,64px);color:var(--gold);letter-spacing:.06em}
+.url{word-break:break-all;font-size:14px;color:var(--soft)}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{background:var(--gold);color:#3f0a1d;border-radius:999px;padding:4px 14px;font-weight:800;font-size:15px}
+.big{font-size:clamp(70px,10vw,120px);color:var(--gold)}
+.big small{font-size:.3em;color:var(--soft)}
+.timer{height:14px;background:var(--line);border-radius:8px;overflow:hidden;margin:14px 0}
+.timer i{display:block;height:100%;background:var(--gold);width:100%}
+.vid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin:12px auto;width:min(100%,calc((100vh - 200px)*16/9))}
+.vid iframe,.vid #ytp{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vmask{position:absolute;inset:0;background:#000;color:var(--gold);display:grid;place-items:center;font-family:Bungee,sans-serif;font-size:clamp(18px,2.6vw,28px);text-align:center;padding:20px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.opt{border-radius:16px;padding:18px;font-weight:800;font-size:clamp(18px,2.2vw,26px);display:flex;gap:12px;align-items:center;min-height:84px;position:relative}
+.opt .k{font-family:Bungee,sans-serif;font-size:.9em;opacity:.7}
+.opt.dim{opacity:.25}
+.opt .cnt{margin-left:auto;font-family:Bungee,sans-serif}
+.reveal{background:var(--band);border-radius:16px;padding:16px;margin-top:10px}
+.reveal .o{font-family:Bungee,sans-serif;font-size:clamp(24px,3.4vw,36px);color:var(--gold)}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ans{font-size:15px;color:var(--soft);margin-top:6px}
+.lb h2{font-size:22px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n .off{color:var(--red);font-size:12px;margin-left:6px}
+.row .g{color:var(--green);font-size:14px;margin-right:8px}
+.row b{font-family:Bungee,sans-serif;font-size:18px}
+.row.first b{color:var(--gold)}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:16px}
+.dots button{min-height:30px;min-width:30px;padding:0;border-radius:8px;font-size:12px;background:var(--band)}
+.dots button.done{background:#7d2b47}.dots button.cur{background:var(--gold);color:#3f0a1d}
+.set{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.set input{width:80px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.podium{text-align:center}
+.pods{display:flex;justify-content:center;align-items:end;gap:12px;margin-top:20px}
+.pods div{width:min(180px,30%);border-radius:12px 12px 0 0;background:#7d2b47;padding:10px 6px;display:flex;flex-direction:column;justify-content:space-between}
+.pods div.p1{background:var(--gold);color:#3f0a1d}
+.pods b{font-family:Bungee,sans-serif;font-size:24px}
+.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vset{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+.vset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.vrow{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}
+.vrow select{min-height:40px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:0 8px;font-size:14px}
+.vrow button{min-height:40px;padding:6px 12px;font-size:14px}
+.mc{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.mc .av{width:130px;height:130px;flex:none}.mc .av svg{width:100%;height:100%;display:block}
+.mc p{margin:0;background:#f6e9d4;color:#2a0b16;border-radius:18px;padding:12px 16px;font-weight:600;font-size:18px}
+.mc b{display:block;font-family:Bungee,sans-serif;font-weight:400;color:#5b0f2a;font-size:14px}
+.mc .mouth{transform-origin:50px 68px;transform-box:view-box}
+.mc.talk .mouth{animation:talk .22s infinite alternate}
+.mc.talk .av{animation:bob .5s infinite alternate}
+@keyframes talk{to{transform:scaleY(.2)}}
+@keyframes bob{to{transform:rotate(-7deg)}}
+</style>
+<div id="host" hidden>
+  <div class="hb">
+    <h1>Blind test 1990-2026</h1>
+    <span class="status" id="hstat">Connexion…</span>
+  </div>
+  <div class="hg">
+    <div>
+      <div class="mc" id="mc" hidden>
+        <div class="av" id="mcav"></div>
+        <p><b id="mcname">DJ Vinyle</b><span id="mctext"></span></p>
+      </div>
+      <section class="panel" id="hlobby">
+        <div class="lobby">
+          <div id="qr"></div>
+          <div>
+            <h2 style="font-size:24px">Scannez pour jouer</h2>
+            <p style="margin:8px 0 4px">Code de la partie</p>
+            <div class="code" id="hcode">······</div>
+            <p class="url" id="hurl"></p>
+            <p class="note">Les extraits Deezer de 30 secondes se jouent tout seuls sur cet écran : branche l'ordinateur sur la télé ou une enceinte. Les joueurs répondent pendant que la musique tourne.</p>
+            <p class="note" style="margin:6px 0"><a href="./" style="color:var(--gold)">← Édition 1980-2000</a></p>
+            <div class="set" id="hqbox"><label for="hqpr">Questions par manche</label><input id="hqpr" type="number" min="3" max="12" value="12"><span class="note">tirées au hasard à chaque partie, soit <b id="hqtot">48</b> extraits en 4 manches</span></div>
+            <div class="ctrl"><button class="gold" id="hstartauto">▶ Partie automatique</button><button class="ghost" id="hstart">Mode animateur</button><button class="ghost" id="hshowq" hidden>Revenir au jeu</button></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="hgame" hidden>
+        <div class="qh"><span class="chip" id="hround"></span><span class="note" id="hnextin" style="color:var(--gold);font-weight:700;font-size:16px"></span><span class="note" id="hcount"></span></div>
+        <div class="big disp" id="hnum"></div>
+        <div class="timer"><i id="hbar"></i></div>
+        <div class="vid" id="vid" hidden><div id="ytp"></div><div class="vmask" id="vmask">Écoutez bien… la vidéo arrive avec la réponse</div></div>
+        <div class="opts" id="hopts"></div>
+        <div class="reveal" id="hrev" hidden></div>
+        <div class="ctrl">
+          <button class="gold" id="hgo">▶ Lancer l'extrait</button>
+          <button class="ghost" id="hmute" hidden>Couper le son</button>
+          <button class="ghost" id="hautoplay">Mode automatique</button>
+          <button id="hreveal" hidden>Révéler maintenant</button>
+          <button class="gold" id="hnext" hidden>Extrait suivant →</button>
+          <button class="ghost" id="hqr">QR code</button>
+        </div>
+        <div class="dots" id="hdots" aria-label="Aller à l'extrait"></div>
+        <div class="set"><label for="hdur">Durée pour répondre (s)</label><input id="hdur" type="number" min="5" max="30" value="20"><label><input type="checkbox" id="hauto" checked style="width:20px;height:20px;vertical-align:middle"> Son automatique</label><label><input type="checkbox" id="hmc" checked style="width:20px;height:20px;vertical-align:middle"> Animateurs virtuels</label><span class="note" id="hsnd"></span></div>
+      </section>
+      <section class="panel podium" id="hpod" hidden></section>
+    </div>
+    <aside class="panel lb">
+      <h2>Classement <span class="note" id="hnp"></span></h2>
+      <div id="hboard"><p class="note">Les joueurs apparaissent ici dès qu'ils rejoignent la partie.</p></div>
+      <div class="ctrl"><button class="ghost" id="hend">Podium final</button></div>
+      <div class="ctrl" id="hresetbox"><button class="ghost" id="hreset">Nouvelle partie</button></div>
+      <details class="vset"><summary>Réglage des voix</summary><div id="vlist"><p class="note">Chargement des voix…</p></div><p class="note">Choisis une voix par animateur et clique sur « Écouter ». Les voix marquées ✦ (voix « Natural » d'Edge) sont les plus naturelles. Le choix est mémorisé sur cet ordinateur.</p></details>
+      <p class="note">Bonne réponse : de 1000 à 500 points selon la rapidité. Année à ±2 ans : +200 points.</p>
+    </aside>
+  </div>
+</div>
+
+<!-- ============ PLAYER ============ -->
+<style>
+#player{min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:16px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px}
+.ph .me{font-weight:800}.ph .sc{font-family:Bungee,sans-serif;color:var(--gold)}
+.pv{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.pv h2{font-size:28px;color:var(--gold);text-align:center}
+.pv p{text-align:center;margin:0}
+.pv input[type=text]{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--band2);color:var(--ink);padding:0 16px;font-size:20px;text-align:center}
+.pbtn{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.pbtn button{min-height:78px;border-radius:18px;font-size:20px;text-align:left;display:flex;gap:12px;align-items:center}
+.pbtn .k{font-family:Bungee,sans-serif;opacity:.7}
+.ptimer{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.ptimer i{display:block;height:100%;background:var(--gold);width:100%}
+.year{display:flex;align-items:center;justify-content:center;gap:14px}
+.year button{width:72px;height:72px;border-radius:50%;font-size:32px;padding:0}
+.year output{font-family:Bungee,sans-serif;font-size:56px;color:var(--gold);min-width:4ch;text-align:center}
+.res{border-radius:22px;padding:24px;text-align:center}
+.res.ok{background:#14543c}.res.ko{background:#5b1a1a}
+.res .pts{font-family:Bungee,sans-serif;font-size:48px}
+.res .o{font-weight:800;font-size:22px;margin-top:6px}
+.hint{text-align:center;color:var(--soft);font-size:14px}
+.pnames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pnames button{min-height:56px;font-size:19px}
+.pnames button.sel{background:var(--gold);color:#3f0a1d;border-color:var(--gold)}
+</style>
+<div id="player" hidden>
+  <div class="ph"><span class="me" id="pme">Blind test</span><span class="sc" id="psc"></span></div>
+  <div class="pv" id="pv"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const R=["Films","Séries","Dessins animés","Publicités"];
+const T=[
+["Pretty Woman",1990,"Oh, Pretty Woman · Roy Orbison"],["Mission: Impossible",1996,"Thème · Lalo Schifrin"],["Armageddon",1998,"I Don't Want to Miss a Thing · Aerosmith"],["Matrix",1999,"Clubbed to Death · Rob Dougan"],["Gladiator",2000,"Now We Are Free · Hans Zimmer & Lisa Gerrard"],["Le Fabuleux Destin d'Amélie Poulain",2001,"Comptine d'un autre été · Yann Tiersen"],["Harry Potter à l'école des sorciers",2001,"Hedwig's Theme · John Williams"],["Pirates des Caraïbes",2003,"He's a Pirate · Klaus Badelt"],["Intouchables",2011,"Fly · Ludovico Einaudi"],["Skyfall",2012,"Skyfall · Adele"],["La La Land",2016,"City of Stars · Ryan Gosling & Emma Stone"],["Barbie",2023,"Dance the Night · Dua Lipa"],
+["Sex and the City",1998,"Générique · Douglas J. Cuomo"],["Dr House",2004,"Teardrop · Massive Attack"],["Desperate Housewives",2004,"Générique · Danny Elfman"],["Grey's Anatomy",2005,"Cosy in the Rocket · Psapp"],["Prison Break",2005,"Générique · Ramin Djawadi"],["Dexter",2006,"Générique · Rolfe Kent"],["The Big Bang Theory",2007,"Générique · Barenaked Ladies"],["Breaking Bad",2008,"Générique · Dave Porter"],["Game of Thrones",2011,"Générique · Ramin Djawadi"],["Stranger Things",2016,"Générique · Kyle Dixon & Michael Stein"],["La Casa de Papel",2017,"My Life Is Going On · Cecilia Krull"],["Mercredi",2022,"Goo Goo Muck · The Cramps (la danse de Mercredi)"],
+["Le Roi Lion",1994,"L'Histoire de la vie"],["Toy Story",1995,"Je suis ton ami · CharlElie Couture"],["Mulan",1998,"Comme un homme · Patrick Fiori"],["Bob l'éponge",1999,"Générique français"],["Shrek",2001,"All Star · Smash Mouth"],["Totally Spies",2001,"Générique français"],["Code Lyoko",2003,"Un monde sans danger"],["Moi, moche et méchant 2",2013,"Happy · Pharrell Williams"],["La Reine des neiges",2013,"Libérée, délivrée · Anaïs Delva"],["Miraculous",2015,"Générique · Lou"],["Vaiana",2016,"Le Bleu Lumière · Cerise Calixte"],["Encanto",2021,"Ne parlons pas de Bruno"],
+["Coca-Cola",1995,"Publicité « Holidays Are Coming »"],["Herta",1998,"Publicité « Le goût des choses simples »"],["Kinder Bueno",2000,"Publicité Kinder Bueno"],["Haribo",2006,"Publicité « Les klaxons »"],["Nespresso",2006,"Publicité « What else? » avec George Clooney"],["Orangina",2007,"Publicité « Naturellement pulpeuse »"],["Évian",2009,"Publicité « Roller Babies »"],["McDonald's",2010,"Publicité « Venez comme vous êtes »"],["Free",2010,"Publicité Freebox Révolution"],["Canal+",2011,"Publicité « L'ours »"],["Oasis",2012,"Publicité « Be Fruit »"],["Leboncoin",2018,"Publicité « Le café »"]];
+const AD=["X13N-Bx17Oc","WjZopxlKb0o","kIbnAoULM_c","2dHjSUJLcwg","DfyeXrdZZ1o","8TQbDyOGgEA","ccCDgXb3Gtk","q4CznKpi3Y8","ijJF1R_gqng","y_Ld5eWsPcY","QsfCql4roLQ","SkxXk2XbiHY"];
+const isAd=i=>!!ADP[i];
+// Années alternatives acceptées (sortie en France pour les DA japonais)
+const ALT={44:2011};
+const EXTRA=[["Les Goonies","Gremlins","E.T.","Indiana Jones","Le Grand Bleu","Les Visiteurs","Matrix","Forrest Gump"],["Code Quantum","Mac Gyver","Sauvés par le gong","Hélène et les garçons","Urgences","Seinfeld","Dallas","Arabesque"],["Les Schtroumpfs","Goldorak","Capitaine Flam","Le Roi Lion","Jem et les Hologrammes","Babar","Ranma ½","Sailor Moon"],["Oasis","Nutella","Coca-Cola","Pepsi","Vittel","Nesquik","Banania","Petit Écolier","Bonne Maman","Président"]];
+let N=T.length,QPR=12;const rd=i=>Math.floor(i/QPR),L="ABCD";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const BROKER="wss://broker.hivemq.com:8884/mqtt";
+const topic=c=>"btnouvelan27b/"+c+"/";
+const rid=()=>Math.random().toString(16).slice(2,10);
+const MAXP=1000,MINP=500,YB=200;
+const H={
+tony:{n:"Tony",v:/^Thomas/,p:1,r:1.05,no:"Personne ? C'est comme mes blagues : ça ne prend pas. {cri}",fast:"{n} en {t} ! Plus rapide que le temps qu'il faut pour rire à mes blagues.",ok:"Et c'est moi le plus rapide ! Obrigado, obrigado.",ko:"Et moi, je me suis trompé. Ça aussi, c'est une toniserie. {cri}",svg:'<circle cx="340" cy="170" r="140" fill="#5b0f2a"/><g fill="#3b2414"><polygon points="250,130 228,62 278,108"/><polygon points="270,112 262,40 305,98"/><polygon points="300,100 312,28 335,96"/><polygon points="330,96 362,26 365,98"/><polygon points="360,98 410,38 392,108"/><polygon points="388,108 448,64 412,130"/><polygon points="410,128 462,104 425,150"/><polygon points="268,128 214,100 252,150"/></g><rect x="318" y="245" width="44" height="40" fill="#d9a77c"/><ellipse cx="340" cy="175" rx="88" ry="100" fill="#e6b88f"/><path d="M252 112 Q340 60 428 112 L428 135 Q340 98 252 135 Z" fill="#3b2414"/><ellipse cx="252" cy="180" rx="14" ry="20" fill="#e0ad84"/><ellipse cx="428" cy="180" rx="14" ry="20" fill="#e0ad84"/><path d="M262 200 Q270 262 340 276 Q410 262 418 200 Q400 232 340 238 Q280 232 262 200 Z" fill="#3b2414" opacity="0.28"/><path d="M286 150 Q306 140 324 150" stroke="#3b2414" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M356 150 Q374 140 394 150" stroke="#3b2414" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="305" cy="178" r="24" fill="#fff" stroke="#2a0b16" stroke-width="2"/><circle cx="375" cy="178" r="24" fill="#fff" stroke="#2a0b16" stroke-width="2"/><circle cx="309" cy="181" r="8" fill="#3b2414"/><circle cx="371" cy="181" r="8" fill="#3b2414"/><path d="M338 190 Q332 212 342 214" stroke="#b98260" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M306 226 Q340 252 374 226 Q340 238 306 226 Z" fill="#7a1f2e"/><g transform="rotate(-20 468 240)"><rect x="458" y="232" width="18" height="70" rx="6" fill="#2a2a2a"/><circle cx="467" cy="222" r="20" fill="#8a8a8a"/></g><circle cx="450" cy="290" r="13" fill="#e6b88f"/>'},
+greg:{n:"Greg",v:/^Jacques/,p:1.12,r:1,no:"Personne n'a trouvé. Je lève mon verre à votre santé. Je ne le bois pas, je le lève.",fast:"{n} en {t} ! Plus rapide que moi avec une bière, et ce n'est pas difficile.",ok:"Et c'est moi le plus rapide ! Ça se fête… je reprends une gorgée. Une toute petite.",ko:"Raté pour moi. J'étais concentré sur ma bière.",svg:'<circle cx="340" cy="175" r="145" fill="#5b0f2a"/><rect x="324" y="238" width="32" height="70" fill="#e0b18c"/><path d="M286 312 Q340 290 394 312 L394 330 L286 330 Z" fill="#2fc6c9"/><ellipse cx="340" cy="160" rx="68" ry="104" fill="#f0c9a6"/><path d="M274 128 Q276 70 304 62 Q300 92 288 132 Z" fill="#d9b86a"/><path d="M406 128 Q404 70 376 62 Q380 92 392 132 Z" fill="#d9b86a"/><ellipse cx="272" cy="168" rx="11" ry="18" fill="#e8bd98"/><ellipse cx="408" cy="168" rx="11" ry="18" fill="#e8bd98"/><path d="M300 132 Q314 126 328 132" stroke="#b8963f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M352 132 Q366 126 380 132" stroke="#b8963f" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="314" cy="152" rx="11" ry="12" fill="#fff" stroke="#2a0b16" stroke-width="2"/><ellipse cx="366" cy="152" rx="11" ry="12" fill="#fff" stroke="#2a0b16" stroke-width="2"/><circle cx="316" cy="154" r="5" fill="#3b6ea5"/><circle cx="364" cy="154" r="5" fill="#3b6ea5"/><path d="M338 162 Q330 196 342 200" stroke="#c99a76" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M316 222 Q340 238 364 222" stroke="#7a1f2e" stroke-width="5" fill="none" stroke-linecap="round"/><g transform="rotate(8 470 220)"><path d="M440 160 L500 160 L494 280 L446 280 Z" fill="#fff" fill-opacity="0.35" stroke="#f6e9d4" stroke-width="3"/><path d="M443 222 L497 222 L494 280 L446 280 Z" fill="#f3c35b"/><ellipse cx="470" cy="222" rx="27" ry="6" fill="#fff6dc"/><path d="M500 180 Q528 184 526 214 Q524 240 497 240" stroke="#f6e9d4" stroke-width="5" fill="none"/></g><circle cx="448" cy="262" r="13" fill="#f0c9a6"/>'},
+miguel:{n:"Miguel",v:/^Jacques/,p:.85,r:.98,no:"Personne… Pas grave, regardez-moi sourire, ça va passer. {ting}",fast:"{n} en {t}. Connard ! Bien joué. {ting}",ok:"Le plus rapide, c'est moi. Beau et rapide. {ting}",ko:"Je me suis trompé ? Connard… ah non, c'est moi.",svg:'<circle cx="340" cy="170" r="140" fill="#5b0f2a"/><rect x="318" y="245" width="44" height="45" fill="#c99470"/><path d="M280 290 L340 270 L400 290 L400 310 L280 310 Z" fill="#f6e9d4"/><ellipse cx="340" cy="168" rx="90" ry="106" fill="#d9a47c"/><ellipse cx="312" cy="90" rx="30" ry="14" fill="#fff" opacity="0.45" transform="rotate(-20 312 90)"/><ellipse cx="250" cy="178" rx="14" ry="20" fill="#cf9a72"/><ellipse cx="430" cy="178" rx="14" ry="20" fill="#cf9a72"/><path d="M260 196 Q268 262 340 278 Q412 262 420 196 Q402 236 340 242 Q278 236 260 196 Z" fill="#3b2414" opacity="0.3"/><path d="M284 140 Q304 128 324 140" stroke="#2a1a10" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M356 132 Q376 118 396 134" stroke="#2a1a10" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="305" cy="166" rx="15" ry="13" fill="#fff" stroke="#2a0b16" stroke-width="2"/><circle cx="307" cy="168" r="6.5" fill="#3b2414"/><path d="M360 168 Q376 158 392 168" stroke="#2a0b16" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M338 176 Q330 200 344 204" stroke="#b07e5c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M294 216 Q340 262 386 216 Q340 232 294 216 Z" fill="#7a1f2e"/><path d="M300 219 Q340 236 380 219 Q340 246 300 219 Z" fill="#fff"/><path d="M404 210 L408 222 L420 226 L408 230 L404 242 L400 230 L388 226 L400 222 Z" fill="#f3c35b"/>'},
+cyrille:{n:"Cyrille",v:/^Thomas/,p:1.3,r:1.05,no:"Personne ? Vous avez tous calé au démarrage !",fast:"{n} en {t} ! Même ma moto ne fait pas le 0 à 100 aussi vite.",ok:"Et c'est moi le plus rapide ! Plein gaz !",ko:"Raté pour moi. Panne sèche.",svg:'<circle cx="340" cy="172" r="145" fill="#5b0f2a"/><path d="M222 330 Q228 262 300 250 L380 250 Q452 262 458 330 Z" fill="#2a2a2a"/><path d="M300 250 L340 290 L380 250" fill="none" stroke="#555" stroke-width="4"/><rect x="316" y="228" width="48" height="30" fill="#e2b48e"/><path d="M256 150 Q256 60 340 58 Q424 60 424 150 L424 200 Q420 250 340 256 Q260 250 256 200 Z" fill="#ecc19c"/><path d="M258 130 Q258 62 340 60 Q422 62 422 130 Q410 96 340 92 Q270 96 258 130 Z" fill="#9a9a9a"/><ellipse cx="256" cy="168" rx="13" ry="20" fill="#e2b48e"/><ellipse cx="424" cy="168" rx="13" ry="20" fill="#e2b48e"/><path d="M288 132 L326 136" stroke="#6a6a6a" stroke-width="5" stroke-linecap="round"/><path d="M354 136 L392 132" stroke="#6a6a6a" stroke-width="5" stroke-linecap="round"/><rect x="282" y="144" width="48" height="34" rx="6" fill="#fff" fill-opacity="0.6" stroke="#2a2a2a" stroke-width="4"/><rect x="350" y="144" width="48" height="34" rx="6" fill="#fff" fill-opacity="0.6" stroke="#2a2a2a" stroke-width="4"/><line x1="330" y1="158" x2="350" y2="158" stroke="#2a2a2a" stroke-width="4"/><circle cx="308" cy="162" r="6" fill="#3b2414"/><circle cx="372" cy="162" r="6" fill="#3b2414"/><path d="M338 172 Q330 198 344 202" stroke="#c49470" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M314 210 Q340 226 366 210" stroke="#7a1f2e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M318 222 Q340 232 362 222 L354 252 Q340 260 326 252 Z" fill="#9a9a9a"/><g transform="translate(440 250)"><path d="M0 40 Q0 -10 50 -12 Q100 -10 100 40 Z" fill="#f3c35b"/><path d="M14 22 Q50 4 92 22 L92 34 L14 34 Z" fill="#2a0b16"/></g>'},
+laure:{n:"Laure",v:/^Amélie/,p:1,r:.9,no:"Personne. Dommage.",fast:"Bravo {n}.",ok:"Moi. Voilà.",ko:"Raté. Tant pis.",svg:'<circle cx="340" cy="168" r="140" fill="#5b0f2a"/><path d="M254 150 Q250 70 340 62 Q430 70 426 150 L434 268 Q404 282 390 262 L290 262 Q276 282 246 268 Z" fill="#e3c17a"/><rect x="322" y="232" width="36" height="46" fill="#f2cdb0"/><path d="M290 296 Q340 270 390 296 L390 312 L290 312 Z" fill="#ff5d8f"/><ellipse cx="340" cy="168" rx="70" ry="88" fill="#f5d4b8"/><path d="M270 150 Q280 80 340 78 Q402 80 412 150 Q394 110 346 104 Q318 120 270 150 Z" fill="#e3c17a"/><path d="M300 170 Q312 160 324 170" stroke="#2a0b16" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M356 170 Q368 160 380 170" stroke="#2a0b16" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="302" cy="196" rx="11" ry="7" fill="#ff9fb4" opacity="0.6"/><ellipse cx="378" cy="196" rx="11" ry="7" fill="#ff9fb4" opacity="0.6"/><path d="M338 178 Q332 196 342 198" stroke="#d6a88a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M322 214 Q340 228 358 214" stroke="#c4475f" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="272" cy="208" r="5" fill="#f3c35b"/><circle cx="408" cy="208" r="5" fill="#f3c35b"/>'},
+karine:{n:"Karine",v:/Google fran/,p:1,r:1.1,no:"Personne ?! Franchement… Vamos, on se reconcentre, et plus vite que ça !",fast:"{n} en {t}. Bien. Je valide.",ok:"La plus rapide, c'est moi. Évidemment.",ko:"Je me suis trompée, et alors ? On ne commente pas.",svg:'<circle cx="340" cy="170" r="140" fill="#5b0f2a"/><path d="M252 156 Q248 74 340 66 Q432 74 428 156 L432 258 Q404 270 392 252 L288 252 Q276 270 248 258 Z" fill="#8f8f8f"/><g stroke="#4a4a4a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M268 120 Q262 180 270 240"/><path d="M412 120 Q418 180 410 240"/></g><g stroke="#e0e0e0" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M258 140 Q254 190 262 236"/><path d="M422 140 Q426 190 418 236"/></g><rect x="322" y="232" width="36" height="46" fill="#dcae88"/><path d="M288 296 Q340 270 392 296 L392 312 L288 312 Z" fill="#2fc6c9"/><ellipse cx="340" cy="170" rx="72" ry="86" fill="#e7bb95"/><path d="M268 150 Q276 84 340 80 Q406 84 414 150 Q396 104 340 112 Q290 104 268 150 Z" fill="#8f8f8f"/><path d="M296 130 L326 138" stroke="#4a4a4a" stroke-width="5" stroke-linecap="round"/><path d="M356 132 Q370 118 386 126" stroke="#4a4a4a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="311" cy="160" rx="21" ry="18" fill="#fff" fill-opacity="0.55" stroke="#7a1f2e" stroke-width="4"/><ellipse cx="369" cy="160" rx="21" ry="18" fill="#fff" fill-opacity="0.55" stroke="#7a1f2e" stroke-width="4"/><line x1="332" y1="158" x2="348" y2="158" stroke="#7a1f2e" stroke-width="4"/><path d="M300 162 L322 162" stroke="#2a0b16" stroke-width="3.5" stroke-linecap="round"/><circle cx="369" cy="162" r="6" fill="#3b2414"/><path d="M338 176 Q332 196 342 198" stroke="#c09070" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M318 216 Q340 210 362 220" stroke="#b8324e" stroke-width="5" fill="none" stroke-linecap="round"/><g transform="translate(436 176)"><rect x="0" y="20" width="30" height="40" rx="12" fill="#e7bb95"/><rect x="8" y="-14" width="12" height="40" rx="6" fill="#e7bb95"/></g>'},
+christelle:{n:"Christelle",v:/^Amélie/,p:.85,r:1,no:"Personne. Ça ne m'étonne pas, vu ce qui a été bu ce soir.",fast:"{n} en {t}. Au moins une personne lucide ici.",ok:"La plus rapide, c'est moi. Normal, je suis la seule à l'eau.",ko:"Raté. Je surveillais Miguel, j'étais distraite.",svg:'<circle cx="340" cy="170" r="140" fill="#5b0f2a"/><rect x="322" y="232" width="36" height="46" fill="#f0c8a8"/><path d="M290 296 Q340 270 390 296 L390 312 L290 312 Z" fill="#f6e9d4"/><path d="M256 160 Q252 70 340 64 Q428 70 424 160 L426 236 L254 236 Z" fill="#f0d27a"/><ellipse cx="340" cy="168" rx="68" ry="86" fill="#f5d2b4"/><path d="M268 140 Q272 76 340 74 Q408 76 412 140 L412 128 Q380 118 360 132 L356 118 Q330 132 300 124 Q284 122 268 140 Z" fill="#f0d27a"/><path d="M298 150 L324 154" stroke="#c9a24a" stroke-width="4" stroke-linecap="round"/><path d="M356 146 Q370 134 384 142" stroke="#c9a24a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="311" cy="170" rx="14" ry="10" fill="#fff" stroke="#2a0b16" stroke-width="2"/><ellipse cx="369" cy="170" rx="14" ry="10" fill="#fff" stroke="#2a0b16" stroke-width="2"/><circle cx="321" cy="171" r="5.5" fill="#3b6ea5"/><circle cx="379" cy="171" r="5.5" fill="#3b6ea5"/><path d="M297 164 Q311 158 325 164" stroke="#2a0b16" stroke-width="3" fill="none"/><path d="M355 164 Q369 158 383 164" stroke="#2a0b16" stroke-width="3" fill="none"/><path d="M338 180 Q332 198 342 200" stroke="#d4a486" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M322 218 Q336 214 360 212" stroke="#b8324e" stroke-width="5" fill="none" stroke-linecap="round"/>'},
+adeline:{n:"Adeline",v:/Google fran/,p:1.15,r:1.15,no:"Personne ? Ce n'est pas grave, mes chéris… Mais faudrait pas que ça se reproduise.",fast:"Bravo {n}, en {t} ! Je suis fière de toi. Maintenant, on reste concentré.",ok:"Et c'est moi la plus rapide ! Main de fer, réflexes d'acier.",ko:"Je me suis trompée. Ça arrive. Une fois.",svg:'<circle cx="340" cy="170" r="140" fill="#5b0f2a"/><rect x="322" y="232" width="36" height="46" fill="#f2cbab"/><path d="M282 300 Q340 268 398 300 L398 314 L282 314 Z" fill="#2fc6c9"/><path d="M306 262 Q300 300 330 306 M374 262 Q380 300 350 306" stroke="#3a3a3a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="340" cy="306" r="9" fill="#bdbdbd" stroke="#3a3a3a" stroke-width="3"/><path d="M258 150 Q254 72 340 64 Q426 72 422 150 L432 252 L396 214 L284 214 L248 252 Z" fill="#f2d07a"/><ellipse cx="340" cy="168" rx="66" ry="82" fill="#f7d6ba"/><path d="M272 140 Q278 80 340 76 Q402 80 408 140 Q380 102 326 110 Q298 114 272 140 Z" fill="#f2d07a"/><path d="M300 142 Q312 134 326 142" stroke="#c9a24a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M354 136 Q368 126 382 138" stroke="#c9a24a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="313" cy="162" rx="12" ry="13" fill="#fff" stroke="#2a0b16" stroke-width="2"/><ellipse cx="367" cy="162" rx="12" ry="13" fill="#fff" stroke="#2a0b16" stroke-width="2"/><circle cx="314" cy="164" r="6" fill="#3f8a5a"/><circle cx="368" cy="164" r="6" fill="#3f8a5a"/><ellipse cx="298" cy="192" rx="10" ry="6" fill="#ff9fb4" opacity="0.6"/><ellipse cx="382" cy="192" rx="10" ry="6" fill="#ff9fb4" opacity="0.6"/><path d="M338 172 Q332 190 342 192" stroke="#d6a88a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M314 206 Q340 232 366 206 Q340 216 314 206 Z" fill="#7a1f2e"/>'},
+marc:{n:"Marc",v:/^Thomas/,p:.78,r:.92,no:"Personne. Même pas moi. Faut que je me resserve.",fast:"{n}. {t}. Santé.",ok:"Le plus rapide, c'est moi. À la tienne, Marc.",ko:"Raté. C'est le rhum.",svg:'<circle cx="340" cy="172" r="145" fill="#5b0f2a"/><path d="M236 330 Q236 270 300 254 L380 254 Q444 270 444 330 Z" fill="#3a6ea5"/><ellipse cx="340" cy="318" rx="70" ry="30" fill="#4a82bd"/><rect x="318" y="232" width="44" height="30" fill="#e2b48e"/><ellipse cx="340" cy="166" rx="82" ry="92" fill="#ecc19c"/><path d="M262 132 Q262 70 340 66 Q418 70 418 132 Q406 100 340 96 Q274 100 262 132 Z" fill="#f2f2f2"/><ellipse cx="258" cy="170" rx="13" ry="19" fill="#e2b48e"/><ellipse cx="422" cy="170" rx="13" ry="19" fill="#e2b48e"/><path d="M268 196 Q276 252 340 262 Q404 252 412 196 Q394 226 340 232 Q286 226 268 196 Z" fill="#8a8a8a" opacity="0.35"/><path d="M318 222 Q340 230 362 222 L354 252 Q340 260 326 252 Z" fill="#e6e6e6"/><path d="M312 208 Q340 200 368 208" stroke="#e6e6e6" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M292 138 L324 142" stroke="#d8d8d8" stroke-width="5" stroke-linecap="round"/><path d="M356 142 L388 138" stroke="#d8d8d8" stroke-width="5" stroke-linecap="round"/><path d="M296 162 Q310 154 324 162" stroke="#2a0b16" stroke-width="3" fill="#fff"/><path d="M356 162 Q370 154 384 162" stroke="#2a0b16" stroke-width="3" fill="#fff"/><circle cx="310" cy="164" r="5" fill="#3b2414"/><circle cx="370" cy="164" r="5" fill="#3b2414"/><path d="M338 170 Q330 194 344 198" stroke="#c49470" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M322 214 Q340 220 358 214" stroke="#7a1f2e" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(440 214)"><path d="M0 0 L40 0 L36 56 L4 56 Z" fill="#fff" fill-opacity="0.3" stroke="#f6e9d4" stroke-width="3"/><path d="M2 26 L38 26 L36 56 L4 56 Z" fill="#c8782a"/></g><circle cx="446" cy="262" r="13" fill="#ecc19c"/>'},
+tiphaine:{n:"Tiphaine",v:/^Amélie/,p:1.2,r:1.15,no:"Personne, mais ce n'est pas grave du tout, vos réponses étaient toutes très jolies, je vous aime !",fast:"Bravo {n}, en {t}, je suis tellement fière de toi, c'est merveilleux !",ok:"C'est moi la plus rapide ! Oh là là, je suis trop contente, merci, merci, je vous aime !",ko:"Je me suis trompée, mais ce n'est pas grave, je vous aime quand même !",svg:'<circle cx="340" cy="170" r="140" fill="#5b0f2a"/><rect x="322" y="232" width="36" height="46" fill="#f2cbab"/><path d="M282 300 Q340 268 398 300 L398 314 L282 314 Z" fill="#f3c35b"/><path d="M258 150 Q254 72 340 64 Q426 72 422 150 L432 252 L396 214 L284 214 L248 252 Z" fill="#8a3e24"/><ellipse cx="340" cy="168" rx="66" ry="82" fill="#f7d6ba"/><path d="M272 140 Q278 80 340 76 Q402 80 408 140 Q384 98 344 104 Q300 106 272 140 Z" fill="#8a3e24"/><path d="M298 134 Q312 124 326 132" stroke="#6a2a18" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M354 132 Q368 124 382 134" stroke="#6a2a18" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="290" y="146" width="42" height="32" rx="14" fill="#fff" fill-opacity="0.55" stroke="#c4475f" stroke-width="4"/><rect x="348" y="146" width="42" height="32" rx="14" fill="#fff" fill-opacity="0.55" stroke="#c4475f" stroke-width="4"/><line x1="332" y1="160" x2="348" y2="160" stroke="#c4475f" stroke-width="4"/><path d="M301 164 Q311 154 321 164" stroke="#2a0b16" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M359 164 Q369 154 379 164" stroke="#2a0b16" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="298" cy="194" rx="10" ry="6" fill="#ff9fb4" opacity="0.7"/><ellipse cx="382" cy="194" rx="10" ry="6" fill="#ff9fb4" opacity="0.7"/><path d="M310 206 Q340 244 370 206 Q340 216 310 206 Z" fill="#7a1f2e"/><g transform="translate(448 200)"><path d="M20 36 C-10 14 2 -10 20 4 C38 -10 50 14 20 36 Z" fill="#ff5d8f"/><ellipse cx="20" cy="48" rx="20" ry="12" fill="#f7d6ba"/></g>'}};
+const ORDER=["tony","karine","miguel","laure","cyrille","christelle","greg","adeline","marc","tiphaine"];
+const NAT={tony:/Microsoft Henri/,marc:/Microsoft Remy/,miguel:/Microsoft Gerard/,greg:/Microsoft Fabrice/,cyrille:/Microsoft Antoine/,laure:/Microsoft Denise/,karine:/Microsoft Vivienne/,christelle:/Microsoft Ariane/,adeline:/Microsoft Charline/,tiphaine:/Microsoft Sylvie/};
+const NATF={tony:/Microsoft (Remy|Jean|Thierry)/,marc:/Microsoft (Henri|Jean|Thierry)/,miguel:/Microsoft (Thierry|Jean)/,greg:/Microsoft (Jean|Thierry)/,cyrille:/Microsoft (Jean|Thierry)/,laure:/Microsoft (Eloise|Vivienne)/,karine:/Microsoft (Denise|Eloise)/,christelle:/Microsoft (Eloise|Denise)/,adeline:/Microsoft (Eloise|Sylvie)/,tiphaine:/Microsoft (Eloise|Denise)/};
+const QUIP=[
+"Pretty Woman ! Pourquoi Richard Gere a acheté toute la boutique ? Parce qu'il n'a pas trouvé ma blague en rayon. … Toniserie. {cri}",
+"Mission impossible. Comme faire finir sa bière à Greg. Greg, je te vois.",
+"Armageddon ! Bruce Willis sauve la planète. Moi, je sauve la soirée avec mon sourire. {ting}",
+"Matrix. Pilule bleue. Pilule rouge. Moi, je prends le dessert.",
+"Gladiator ! Un char, des chevaux, une arène… Moi, j'aurais fait ça à moto. Plus de chevaux, moins de crottin.",
+"Le Fabuleux Destin d'Amélie Poulain. Elle compte tout, Amélie. Moi, je compte les verres de Miguel. On en est à combien, Miguel ?",
+"Harry Potter ! Si j'avais une baguette magique, je ferais disparaître ma bière d'un coup. Enfin… la moitié.",
+"Pirates des Caraïbes ! Du rhum, des bateaux, des mauvais garçons… Cyrille, range ce chapeau de pirate, tout de suite.",
+"Intouchables. … Comme ma bouteille de Charrette. On n'y touche pas. Sauf moi.",
+"Skyfall ! Oh là là, Adele, cette voix, je pleure à chaque fois, et James Bond, et la musique… Bref, je vous aime, et vous êtes tous aussi classe que 007 ce soir !",
+"La La Land ! Pourquoi les pianistes ne partent jamais en vacances ? Parce qu'ils ont toujours des touches à faire. … Toniserie. {cri}",
+"Barbie. Tout en rose, tout le monde danse, et personne ne range. Ça me rappelle une certaine cuisine. Vamos, on continue !",
+"Sex and the City. Quatre amies qui parlent des hommes toute la soirée. Je me demande bien de qui elles parlaient. {ting}",
+"Dr House. Il boite. Il râle. Il a toujours raison. C'est tout.",
+"Desperate Housewives ! Des voisines qui espionnent tout le quartier. Moi, quand je démarre la moto le dimanche matin, c'est toute la rue qui m'espionne.",
+"Grey's Anatomy. Des médecins qui passent plus de temps à s'embrasser qu'à soigner. Adeline, c'est comme ça à ton travail ?",
+"Prison Break ! Un plan d'évasion tatoué sur tout le corps. Moi, j'ai juste un plan : finir ma bière. Ça fait trois saisons que j'y travaille.",
+"Dexter ! Un gentil garçon très organisé… un peu trop organisé. Cyrille, toi, je te demande juste de ranger le garage.",
+"The Big Bang Theory. Des génies qui ne savent pas parler aux gens. Je me reconnais. Surtout avant le deuxième verre.",
+"Breaking Bad ! Oh là là, un prof de chimie qui tourne mal… Moi, mes profs, je les adorais ! Enfin presque tous. Bon, on continue, je vous aime !",
+"Game of Thrones ! Que dit un Lannister qui perd au blind test ? Je paie toujours mes dettes… mais pas ma tournée. … Toniserie. {cri}",
+"Stranger Things. Des enfants qui disparaissent dans un monde à l'envers. Chez moi, ce sont les chaussettes de Greg. Greg, je te vois.",
+"La Casa de Papel ! Des braqueurs avec des masques. Moi, pas besoin de masque : avec ce sourire, on me donne tout. {ting}",
+"Mercredi. Elle ne sourit jamais. Moi non plus. Enfin si. Un peu.",
+"Le Roi Lion ! Le roi de la savane. Moi, je suis le roi de la départementale, le dimanche à neuf heures.",
+"Toy Story. Des jouets qui se réveillent quand personne ne regarde. Comme Miguel devant le frigo à deux heures du matin.",
+"Mulan ! Comme un homme ! Moi, comme un homme, je laisse toujours un fond de bière. C'est la tradition.",
+"Bob l'éponge ! Toujours de bonne humeur, toujours au travail… l'inverse de Cyrille le lundi matin.",
+"Shrek ! Un ogre qui veut juste qu'on le laisse tranquille dans son marais. Moi, c'est mon canapé avec un petit Charrette. Mais vous êtes sympas quand même. Je vous aime bien, en fait. C'est le rhum qui parle.",
+"Totally Spies ! Trois copines, des gadgets, du rose partout… Je voulais trop être Clover ! Ou Sam. Ou Alex. Bref, toutes, je les aime toutes !",
+"Code Lyoko ! Pourquoi les ordinateurs ont toujours froid ? Parce qu'ils laissent leurs fenêtres ouvertes. … Toniserie. {cri}",
+"Moi, moche et méchant. Je ne dirai pas à qui je pense. Mais il a une bière à moitié pleine. Greg, je te vois.",
+"La Reine des neiges ! Libérée, délivrée… c'est ce que je chante quand Christelle part se coucher avant moi. {ting}",
+"Miraculous. Une coccinelle. Un chat. Voilà.",
+"Vaiana ! Elle traverse l'océan en pirogue. Moi, ma pirogue, elle a deux roues et un gros moteur.",
+"Encanto. On ne parle pas de Bruno. Et ici, on ne parle pas du nombre de verres de Miguel. Enfin si, moi j'en parle.",
+"Coca-Cola ! Les camions de Noël arrivent… Moi, j'attends toujours le camion qui viendra finir ma bière.",
+"Herta, le goût des choses simples ! Comme Cyrille : simple, et facile à recadrer.",
+"Kinder Bueno ! Bueno, bueno… Tony, Miguel, vous pouvez traduire ? Ah non, c'est de l'espagnol. Bon. Santé quand même, muchachos.",
+"Haribo ! C'est beau la vie, pour les grands et les petits ! Oh là là, ce slogan, c'est tellement nous ce soir, je vous aime tous !",
+"Nespresso ! What else ? … Une toniserie, évidemment. Pourquoi le café a porté plainte ? Parce qu'on l'a moulu. {cri}",
+"Orangina. Naturellement pulpeuse. Comme moi. Et ça, on ne le commente pas. Vamos !",
+"Évian, les bébés en rollers ! Même à cet âge-là, j'avais déjà ce sourire. {ting}",
+"McDonald's. Venez comme vous êtes. Même Tony.",
+"Free ! La box qui révolutionne tout. Moi, ma révolution, c'est un moteur quatre temps.",
+"Canal Plus, l'ours qui fait son cinéma. Miguel aussi fait son cinéma quand je lui retire son verre.",
+"Oasis, Be Fruit ! Enfin une boisson que je finis. Non, je rigole.",
+"Leboncoin ! Cyrille, j'ai une idée : on y met ta vieille moto ? … Non ? Bon, on en reparlera à la maison."];
+const ROUNDS=["Olá ! Première manche : les films, de 1990 à aujourd'hui. Accrochez-vous, je suis en forme ce soir.","Deuxième manche : les séries ! Installez-vous dans le canapé… et admirez-moi. {ting}","Troisième manche : les dessins animés ! Les génériques de vos enfants… et un peu les vôtres aussi.","Dernière manche : les publicités ! Écran noir, on écoute d'abord. La vidéo, c'est pour la réponse. Comme ma bière : on la regarde, on n'y touche pas."];
+const INTRO=[["marc","Bonsoir. Bienvenue. … Tiphaine, à toi."],["tiphaine","Coucou mes chéris ! Oh là là, je suis trop contente que vous soyez tous là, vous êtes magnifiques ! Ce soir : quarante-huit extraits de 1990 à aujourd'hui, quatre manches, films, séries, dessins animés et publicités, et dix animateurs. Nous ! Tony, à toi !"],["tony",ROUNDS[0]]];
+const OUTRO=[["karine","Silence ! Les résultats. Le grand vainqueur de ce blind test, c'est {n}, avec {s} points ! Obrigada à tous."],["laure","Bravo. Bonne année."],["tiphaine","Je vous aime tous, bonne année, des bisous, et Marc, tu ranges la cuisine !"],["marc","D'abord, je me sers un petit Charrette."]];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const DIST=[
+["Coup de foudre à Notting Hill","Nuits blanches à Seattle","Ghost"],["Ocean's Eleven","La Mémoire dans la peau","Le Saint"],["Deep Impact","Independence Day","Le Jour d'après"],["Fight Club","Blade","Dark City"],
+["Troie","Braveheart","Le Dernier Samouraï"],["La Môme","Les Choristes","Chocolat"],["Le Seigneur des anneaux","Le Monde de Narnia","Les Animaux fantastiques"],["Le Masque de Zorro","Master and Commander","Le Seigneur des anneaux"],
+["Bienvenue chez les Ch'tis","Le Sens de la fête","Qu'est-ce qu'on a fait au Bon Dieu ?"],["Casino Royale","Spectre","Mourir peut attendre"],["Whiplash","The Greatest Showman","A Star Is Born"],["Oppenheimer","Mean Girls","Pauvres Créatures"],
+["Gossip Girl","Desperate Housewives","Ally McBeal"],["Grey's Anatomy","Urgences","Scrubs"],["Sex and the City","Gossip Girl","Ugly Betty"],["Dr House","Urgences","Scrubs"],
+["24 heures chrono","Lost","The Walking Dead"],["Breaking Bad","Esprits criminels","Les Experts"],["How I Met Your Mother","Friends","Modern Family"],["Dexter","Better Call Saul","Ozark"],
+["Vikings","The Witcher","House of the Dragon"],["Dark","The OA","Chair de poule"],["Élite","Narcos","Lupin"],["La Famille Addams","Riverdale","Sabrina"],
+["Le Bossu de Notre-Dame","Tarzan","Pocahontas"],["Monstres et Cie","1001 pattes","Cars"],["Pocahontas","Hercule","Tarzan"],["Les Razmoket","Jimmy Neutron","Kim Possible"],
+["L'Âge de glace","Madagascar","Kung Fu Panda"],["Kim Possible","Martin Mystère","W.I.T.C.H."],["Martin Mystère","Oban Star-Racers","W.I.T.C.H."],["Les Minions","Zootopie","Comme des bêtes"],
+["Raiponce","Rebelle","Vaiana"],["Winx Club","Totally Spies","LoliRock"],["Raiponce","La Reine des neiges","Encanto"],["Coco","Vaiana","Alerte rouge"],
+["Pepsi","Fanta","Sprite"],["Fleury Michon","Madrange","Justin Bridou"],["Kinder Country","Twix","Kit Kat"],["Carambar","Lutti","Trolli"],
+["Senseo","Carte Noire","Tassimo"],["Oasis","Fanta","Tropico"],["Vittel","Volvic","Cristaline"],["Quick","Burger King","KFC"],
+["SFR","Bouygues Telecom","Orange"],["TF1","M6","OCS"],["Tropico","Pulco","Minute Maid"],["Vinted","eBay","PriceMinister"]];
+const NAMES=ORDER.map(k=>H[k].n).sort((a,b)=>a.localeCompare(b,'fr'));
+const DZ=[78033230,876476,624823,123491176,3507921871,767500042,661779,3117931,1099685,82715364,137727927,2299840635,4023047,3129748,4242620,4023049,118207582,1103540622,13805986,69838319,117729426,130871168,2996992031,3105075,3117858,6493927,85268734,625706632,917717,2466631265,617551662,701326562,72427143,412379012,136864432,1550795112];
+const jsonp=id=>new Promise(res=>{const cb='dz'+rid();const s=document.createElement('script');const t=setTimeout(()=>{res(null);s.remove()},8000);window[cb]=d=>{clearTimeout(t);res(d);delete window[cb];s.remove()};s.onerror=()=>{clearTimeout(t);res(null)};s.src='https://api.deezer.com/track/'+id+'?output=jsonp&callback='+cb;document.head.appendChild(s)});
+const yearOk=(i,y)=>y!=null&&(Math.abs(y-T[i][1])<=2||(ALT[i]&&Math.abs(y-ALT[i])<=2));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function makeOpts(i){if(DIST[i])return shuffle([T[i][0]].concat(DIST[i]));const r=rd(i),pool=T.slice(r*12,r*12+12).map(t=>t[0]).filter(n=>n!==T[i][0]).concat(EXTRA[r]);return shuffle([T[i][0]].concat(shuffle(pool).slice(0,3)))}
+
+const RH=["tony","miguel","cyrille","greg"];
+const ORIG={T:T.slice(),DZ:DZ.slice(),QUIP:QUIP.slice(),DIST:DIST.slice(),ALT:Object.assign({},ALT)};
+let SEQ=T.map((_,k)=>k);const ADP=T.map((_,k)=>k>=36?AD[k-36]:null);
+const INTRO_T=INTRO[1][1];
+function applySeq(seq,q){SEQ=seq.slice();QPR=q;N=seq.length;
+  const put=(a,f)=>{a.length=0;seq.forEach(k=>a.push(f(k)))};
+  put(T,k=>ORIG.T[k]);put(DZ,k=>ORIG.DZ[k]);put(QUIP,k=>ORIG.QUIP[k]);put(DIST,k=>ORIG.DIST[k]);put(ADP,k=>k>=36?AD[k-36]:null);
+  for(const k in ALT)delete ALT[k];seq.forEach((k,p)=>{if(ORIG.ALT[k])ALT[p]=ORIG.ALT[k]});
+  INTRO[1][1]=INTRO_T.replace('quarante-huit',String(N))}
+function drawSeq(q){const seq=[];for(let r=0;r<4;r++)seq.push(...shuffle(Array.from({length:12},(_,k)=>r*12+k)).slice(0,q));return seq}
+const params=new URLSearchParams(location.search);
+const joinCode=(params.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const forcePlayer=params.has('jouer');
+if(joinCode||forcePlayer)player();else host();
+
+// ===== HOST =====
+function host(){
+  $('host').hidden=false;
+  let S=ls.get('bt2-host')||null;
+  if(!S){S={code:Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join(''),cur:0,phase:'lobby',players:{},ans:{},opts:{},done:{},dur:20}}
+  const save=()=>ls.set('bt2-host',S);
+  S.autoplay=false;
+  if(S.seq&&S.seq.length)applySeq(S.seq,S.qpr||12);
+  const seen={};let cli,t0=0,tick=null,endAt=0;
+  const base=topic(S.code),online=pid=>Date.now()-(seen[pid]||0)<30000;
+  const url=location.origin+location.pathname+'?s='+S.code;
+  $('hcode').textContent=S.code;$('hurl').textContent=url;$('hdur').value=S.dur;
+  try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){$('qr').textContent='QR indisponible'}
+
+  const stat=(t,ok)=>{$('hstat').textContent=t;$('hstat').className='status '+(ok?'ok':'ko')};
+  const audio=new Audio();audio.preload='auto';let pvFor=-1,pvState='';
+  const snd=t=>{$('hsnd').textContent=t};
+  let yt=null,ytReady=false,ytWant=null;
+  function ytMake(){if(yt||!window.YT||!YT.Player)return;yt=new YT.Player('ytp',{width:'100%',height:'100%',playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0},events:{onReady:()=>{ytReady=true;if(ytWant!=null)ytCue(ytWant)},onStateChange:e=>{if(e.data===0)$('hmute').hidden=true}}})}
+  function ytLoad(){if(window.YT&&YT.Player){ytMake();return}if($('ytapi'))return;window.onYouTubeIframeAPIReady=ytMake;const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
+  function ytCue(i){ytWant=i;if(!ytReady){ytLoad();return}try{yt.cueVideoById({videoId:ADP[i],startSeconds:0});if(pvFor===i){pvState='ok';snd('Pub prête')}}catch(e){}}
+  function adPlaying(){try{return !!(yt&&ytReady&&yt.getPlayerState()===1)}catch(e){return false}}
+  function duck(on){audio.volume=on?.25:1;try{if(yt&&ytReady)yt.setVolume(on?25:100)}catch(e){}}
+  async function preload(i){
+    $('vid').hidden=!isAd(i);$('vmask').hidden=false;document.querySelector('.hg').classList.toggle('ad',isAd(i));{const mc=$('mc'),lb=document.querySelector('.lb');if(isAd(i)){if(mc.parentElement!==lb)lb.prepend(mc)}else if(mc.nextElementSibling!==$('hlobby'))$('hlobby').before(mc)}
+    if(isAd(i)){audio.pause();pvFor=i;pvState='loading';snd('Chargement de la pub…');ytCue(i);setTimeout(()=>{if(pvFor===i&&pvState==='loading'){pvState='fail';snd('Pub indisponible')}},10000);return}
+    if(S.auto===false){snd('');return}
+    pvFor=i;snd('Chargement de l\'extrait…');
+    const d=await jsonp(DZ[i]);if(pvFor!==i)return;pvState=d&&d.preview?'ok':'fail';
+    if(d&&d.preview){audio.src=d.preview;audio.load();snd('Extrait prêt')}else{pvFor=-1;snd('Extrait indisponible : lance-le sur Deezer')}
+  }
+  function stopSound(){audio.pause();try{if(yt&&ytReady)yt.pauseVideo()}catch(e){}$('hmute').hidden=true}
+  audio.onended=()=>{$('hmute').hidden=true};
+  let autoT=null,autoTk=null,autoAt=0;
+  function autoClear(){clearTimeout(autoT);clearInterval(autoTk);$('hnextin').textContent=''}
+  function autoSched(){
+    autoClear();if(!S.autoplay)return;
+    let ms,next,lab;
+    if(S.phase==='wait'){ms=5000;lab=`Extrait ${S.cur+1} dans `;next=function f(){if(S.auto!==false&&pvState==='loading'){autoT=setTimeout(f,500);return}go()}}
+    else if(S.phase==='rev'){const fin=S.cur%QPR===QPR-1;ms=fin?15000:9000;lab=fin?(S.cur===N-1?'Podium dans ':`Fin de la manche ${rd(S.cur)+1} ! Suite dans `):'Suite dans ';next=()=>{if(S.cur===N-1)podium();else goto(S.cur+1)}}
+    else return;
+    autoAt=Date.now()+ms;const run=()=>{if(speaking||(S.phase==='rev'&&isAd(S.cur)&&adPlaying())){autoT=setTimeout(run,500);return}clearInterval(autoTk);$('hnextin').textContent='';next()};autoT=setTimeout(run,ms);
+    const upd=()=>{$('hnextin').textContent=lab+Math.max(0,Math.ceil((autoAt-Date.now())/1000))+' s'};upd();autoTk=setInterval(upd,250);
+  }
+  let speaking=false,spT=null,spId=0,Q=[],AC=null;
+  const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+  const pidOf=k=>Object.keys(S.players).find(p=>norm(S.players[p].n).startsWith(k));
+  const clean=t=>t.replace(/\{(ting|cri)\}/g,'').replace(/\s+/g,' ').trim();
+  function vfor(h){if(!window.speechSynthesis)return null;const vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));if(S.voice&&S.voice[h]){const c=vs.find(x=>x.name===S.voice[h]);if(c)return c}const nat=vs.find(x=>NAT[h].test(x.name)&&/Natural/i.test(x.name))||vs.find(x=>NATF[h].test(x.name)&&/Natural/i.test(x.name));if(nat)return nat;return vs.find(x=>H[h].v.test(x.name))||vs.find(x=>/^(Thomas|Google fran|Amélie|Jacques)/.test(x.name))||vs.find(x=>/fr.FR/i.test(x.lang))||vs[0]||null}
+  if(window.speechSynthesis)speechSynthesis.getVoices();
+  const BAD=new Set();
+  function localVoice(h,cur){if(!window.speechSynthesis)return null;const vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)&&x.localService&&(!cur||x.name!==cur.name));return vs.find(x=>H[h].v.test(x.name))||vs.find(x=>/^(Thomas|Amélie|Jacques)/.test(x.name))||vs[0]||null}
+  function unlockAudio(){try{if(window.speechSynthesis)speechSynthesis.resume()}catch(e){}try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}}
+  document.addEventListener('click',unlockAudio,true);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
+  function hideMc(){$('mc').hidden=true;$('mc').classList.remove('talk')}
+  function showHost(h,t){if($('mc').dataset.h!==h){$('mcav').innerHTML='<svg viewBox="195 15 310 310" aria-hidden="true">'+H[h].svg+'</svg>';$('mc').dataset.h=h}$('mcname').textContent=H[h].n;$('mctext').textContent=t;$('mc').hidden=false}
+  function fx(name){return new Promise(res=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.05;const beep=(f,s,d,g)=>{const o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(0,t0+s);v.gain.linearRampToValueAtTime(g,t0+s+.005);v.gain.exponentialRampToValueAtTime(.0001,t0+s+d);o.connect(v);v.connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.05)};
+    if(name==='ting'){beep(1760,0,.5,.25);beep(2637,.08,.6,.2);setTimeout(res,750)}
+    else{for(let c=0;c<3;c++)for(let k=0;k<4;k++)beep(4600,c*.45+k*.045,.03,.12);setTimeout(res,1500)}}catch(e){res()}})}
+  function say(seq){
+    spId++;const id=spId;Q=[];clearTimeout(spT);if(window.speechSynthesis)speechSynthesis.cancel();
+    S.lastSay=seq.map(([h,t])=>H[h].n+' : « '+clean(t)+' »').join(' ');
+    if(S.mc===false){hideMc();speaking=false;return}
+    for(const [h,t] of seq){const disp=clean(t);t.split(/(\{ting\}|\{cri\})/).forEach(part=>{part=part.trim();if(!part)return;if(part[0]==='{')Q.push({h,fx:part.slice(1,-1),disp});else part.split(/(?<=[.!?…])\s+/).forEach(x=>{if(x.trim())Q.push({h,t:x,disp})})})}
+    speaking=true;duck(1);step(id);
+  }
+  function step(id){
+    if(id!==spId)return;const a=Q.shift();
+    if(!a){speaking=false;$('mc').classList.remove('talk');duck(0);return}
+    showHost(a.h,a.disp);
+    if(a.fx){$('mc').classList.remove('talk');fx(a.fx).then(()=>step(id));return}
+    $('mc').classList.add('talk');
+    let fired=false;const nx=()=>{if(fired)return;fired=true;clearTimeout(spT);step(id)};
+    spT=setTimeout(nx,Math.min(30000,2500+a.t.length*80));
+    if(!window.speechSynthesis)return;
+    let att=0;
+    const go=(voice,retried)=>{
+      const my=++att;
+      try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
+      const u=new SpeechSynthesisUtterance(a.t);u.lang='fr-FR';try{if(voice)u.voice=voice}catch(e){}
+      const isNat=voice&&/Natural/i.test(voice.name);u.pitch=isNat?1:H[a.h].p;u.rate=(isNat?1+(H[a.h].r-1)*.6:H[a.h].r)+(a.h==='marc'?.06*rd(S.cur):0);
+      let started=false;
+      const retry=()=>{if(fired||started||retried||my!==att)return false;if(voice){const n=voice.name;BAD.add(n);setTimeout(()=>BAD.delete(n),60000)}const lv=localVoice(a.h,voice);if(!lv)return false;go(lv,true);return true};
+      u.onstart=()=>{started=true};
+      u.onend=()=>{if(my===att)nx()};
+      u.onerror=e=>{if(my!==att)return;if(e&&(e.error==='interrupted'||e.error==='canceled')&&!started)return;if(!retry())nx()};
+      speechSynthesis.speak(u);
+      setTimeout(()=>{if(!started&&my===att)retry()},2500);
+    };
+    let v0=vfor(a.h);if(v0&&BAD.has(v0.name))v0=localVoice(a.h,v0)||v0;go(v0,false);
+  }
+  function comment(i,A,prev){
+    const h=ORDER[SEQ[i]%10],me=pidOf(h),X=H[h];
+    const nm=p=>S.players[p]?S.players[p].n:'quelqu\'un';
+    const ok=Object.entries(A).filter(([,a])=>a.ok).sort((x,y)=>x[1].e-y[1].e);
+    let r;
+    if(!ok.length)r=X.no;
+    else if(me&&ok[0][0]===me)r=X.ok;
+    else{const sec=ok[0][1].e/1000;r=X.fast.replace('{n}',nm(ok[0][0])).replace('{t}',sec.toFixed(1).replace('.',',')+(sec<2?' seconde':' secondes'));if(me&&A[me]&&!A[me].ok)r+=' '+X.ko}
+    if(h==='christelle'){const m=pidOf('miguel');if(m&&ok.length&&ok[0][0]===m)r+=' Bravo Miguel. Ça ne compte pas comme une excuse pour te resservir.'}
+    if(h==='adeline'){const c=pidOf('cyrille');if(c&&A[c]&&!A[c].ok)r+=' Cyrille… assis.'}
+    if(h==='karine'&&!QUIP[i].includes('Greg, je te vois')){const g=pidOf('greg');if(g&&A[g]&&!A[g].ok)r+=' Greg, je te vois.'}
+    const lead=rank()[0];if(lead&&prev&&lead.pid!==prev&&lead.s>0)r+=' Nouveau leader au classement : '+lead.n+' !';
+    let s=r+' '+QUIP[i];
+    if(i%QPR===QPR-1&&i<N-1)s+=' Et c\'est la fin de la manche '+(rd(i)+1)+' !';
+    return [[h,s]];
+  }
+  function setAuto(on){S.autoplay=on;$('hautoplay').textContent=on?'⏸ Pause':'Mode automatique';$('hautoplay').className=on?'gold':'ghost';if(on)autoSched();else autoClear()}
+  function connect(){
+    cli=mqtt.connect(BROKER,{clientId:'h'+S.code+rid(),reconnectPeriod:2000,connectTimeout:10000});
+    cli.on('connect',()=>{stat('Partie en ligne',1);cli.subscribe(base+'up',{qos:1});cli.publish(base+'all',JSON.stringify({t:'hello'}),{qos:1})});
+    cli.on('reconnect',()=>stat('Reconnexion…'));
+    cli.on('offline',()=>stat('Hors ligne, reconnexion…'));
+    cli.on('error',()=>stat('Problème réseau, nouvel essai…'));
+    cli.on('message',(t,b)=>{let d;try{d=JSON.parse(b.toString())}catch(e){return}onMsg(d)});
+  }
+  if(window.mqtt)connect();else stat('Bibliothèque réseau introuvable : recharge la page');
+  setInterval(renderBoard,10000);
+
+  const send=(pid,m)=>{if(cli&&cli.connected)cli.publish(base+'p/'+pid,JSON.stringify(m),{qos:1})};
+  const bcast=m=>{if(cli&&cli.connected)cli.publish(base+'all',JSON.stringify(m),{qos:1})};
+  const rank=()=>Object.entries(S.players).map(([pid,p])=>({pid,n:p.n,s:p.s})).sort((a,b)=>b.s-a.s);
+  function stateFor(pid){
+    const p=S.players[pid],i=S.cur,a=(S.ans[i]||{})[pid];
+    const base={t:'state',name:p.n,score:p.s,rank:rank().findIndex(x=>x.pid===pid)+1,np:Object.keys(S.players).length,phase:S.phase,i,round:R[rd(i)]};
+    if(S.phase==='q'){base.opts=S.opts[i];base.left=Math.max(0,endAt-Date.now());base.dur=S.dur*1000;base.answered=!!a;base.yearDone=a&&a.yd}
+    if(S.phase==='rev'){base.say=S.mc===false?'':(S.lastSay||'');base.correct=T[i][0];base.year=T[i][1];base.info=T[i][2];base.got=a?a.pts:0;base.ok=a?a.ok:false;base.yok=a?a.yok:false;base.mine=a&&a.c!=null?S.opts[i][a.c]:null}
+    if(S.phase==='end')base.top=rank().slice(0,3).map(x=>({n:x.n,s:x.s}));
+    return base;
+  }
+  const pushAll=()=>{for(const k in S.players)if(online(k))send(k,stateFor(k))};
+
+  function onMsg(d){
+    if(!d||typeof d!=='object')return;
+    const pid=String(d.pid||'').slice(0,40);if(!pid)return;
+    if(d.t==='join'){
+      const n=String(d.name||'').trim().slice(0,24);if(!n)return;
+      const isNew=!online(pid);seen[pid]=Date.now();
+      S.players[pid]=S.players[pid]||{n,s:0};S.players[pid].n=n;save();send(pid,stateFor(pid));if(isNew)renderBoard();return}
+    if(!S.players[pid])return;
+    const wasOff=!online(pid);seen[pid]=Date.now();if(wasOff)renderBoard();
+    if(d.t==='ping')return;
+    const i=S.cur;
+    if(d.t==='a'&&S.phase==='q'&&d.i===i){
+      S.ans[i]=S.ans[i]||{};if(S.ans[i][pid])return;
+      const hostE=Date.now()-t0;if(hostE>S.dur*1000+1500)return;
+      const e=Math.max(0,Math.min(Number(d.e)||hostE,hostE));
+      const ok=S.opts[i][d.c]===T[i][0];
+      const pts=ok?Math.round(MAXP-(MAXP-MINP)*Math.min(1,e/(S.dur*1000))):0;
+      S.ans[i][pid]={c:d.c,e,ok,pts,yd:false,yok:false};save();renderQ();send(pid,stateFor(pid));checkAll();return}
+    if(d.t==='y'&&S.phase==='q'&&d.i===i){
+      const a=(S.ans[i]||{})[pid];if(!a||a.yd)return;
+      a.yd=true;const y=d.y==null?null:Number(d.y);a.y=y;if(yearOk(i,y)){a.yok=true;a.pts+=YB}save();send(pid,stateFor(pid));checkAll();return}
+  }
+  function checkAll(){const on=Object.keys(S.players).filter(online);if(on.length&&on.every(k=>(S.ans[S.cur]||{})[k]&&S.ans[S.cur][k].yd))reveal()}
+
+  function show(v){$('hlobby').hidden=v!=='lobby';$('hgame').hidden=v!=='game';$('hpod').hidden=v!=='pod'}
+  function renderQ(){
+    const i=S.cur;show('game');
+    $('hround').textContent=`Manche ${rd(i)+1} · ${R[rd(i)]}`;
+    $('hnum').innerHTML=`${i+1}<small> / ${N}</small>`;
+    const A=S.ans[i]||{},np=Object.keys(S.players).length,na=Object.keys(A).length;
+    $('hcount').textContent=S.phase==='q'?`${na} réponse${na>1?'s':''} sur ${np}`:'';
+    const o=S.opts[i];
+    if(o&&S.phase!=='wait'){const cnt=[0,0,0,0];Object.values(A).forEach(a=>{if(a.c!=null)cnt[a.c]++});
+      $('hopts').innerHTML=o.map((n,k)=>`<div class="opt c${k} ${S.phase==='rev'&&n!==T[i][0]?'dim':''}"><span class="k">${L[k]}</span>${esc(n)}${S.phase==='rev'?`<span class="cnt">${cnt[k]}</span>`:''}</div>`).join('')}
+    else $('hopts').innerHTML=S.auto===false?'<p class="note" style="grid-column:1/-1">Lance l\'extrait sur Deezer, puis clique sur « Lancer le chrono » : les 4 propositions apparaissent sur les téléphones.</p>':'<p class="note" style="grid-column:1/-1">Clique sur « Lancer l\'extrait » : la musique démarre et les 4 propositions apparaissent sur les téléphones.</p>';
+    $('hrev').hidden=S.phase!=='rev';
+    if(S.phase==='rev'){
+      const fast=Object.entries(A).filter(([,a])=>a.ok).sort((x,y)=>x[1].e-y[1].e)[0];
+      $('hrev').innerHTML=`<div class="o">${esc(T[i][0])}</div><div>${T[i][1]} · ${esc(T[i][2])}</div>`+(fast?`<div class="ans">Le plus rapide : ${esc(S.players[fast[0]]?.n||'?')} en ${(fast[1].e/1000).toFixed(1)} s</div>`:'<div class="ans">Personne n\'a trouvé !</div>')}
+    $('hgo').hidden=S.phase!=='wait';$('hreveal').hidden=S.phase!=='q';$('hnext').hidden=S.phase!=='rev';
+    $('hnext').textContent=i===N-1?'Voir le podium':'Extrait suivant →';
+    if(S.phase!=='q')$('hbar').style.width=S.phase==='rev'?'0%':'100%';
+    $('hdots').innerHTML=T.map((_,k)=>`<button data-i="${k}" class="${k===i?'cur':S.done[k]?'done':''}">${k+1}</button>`).join('');
+    renderBoard();
+  }
+  function renderBoard(){
+    const r=rank(),i=S.cur,A=S.ans[i]||{};
+    $('hnp').textContent=r.length?`· ${r.length} joueur${r.length>1?'s':''}`:'';
+    if(!r.length)return;
+    $('hboard').innerHTML=r.map((x,k)=>`<div class="row ${k===0&&x.s>0?'first':''}"><span>${k+1}</span><span class="n">${esc(x.n)}${online(x.pid)?'':'<span class="off">hors ligne</span>'}</span><span>${S.phase==='rev'&&A[x.pid]&&A[x.pid].pts?`<span class="g">+${A[x.pid].pts}</span>`:''}<b>${x.s}</b></span></div>`).join('');
+  }
+  function go(){
+    autoClear();spId++;speaking=false;if(window.speechSynthesis)speechSynthesis.cancel();hideMc();audio.volume=1;const i=S.cur;S.dur=Math.max(5,Math.min(30,+$('hdur').value||20));
+    S.opts[i]=makeOpts(i);
+    // annule les points déjà donnés si on rejoue l'extrait
+    if(S.ans[i])for(const [pid,a] of Object.entries(S.ans[i]))if(S.done[i]&&S.players[pid])S.players[pid].s-=a.pts;
+    S.ans[i]={};S.done[i]=false;
+    if(isAd(i)){$('vid').hidden=false;$('vmask').hidden=false;setTimeout(()=>document.querySelector('.hg').scrollIntoView({behavior:'smooth',block:'start'}),150);if(ytReady){try{yt.seekTo(0,true);yt.unMute();yt.setVolume(100);yt.playVideo();$('hmute').hidden=false}catch(e){}}}
+    else if(S.auto!==false&&pvFor===i&&audio.src){try{audio.currentTime=0}catch(e){}audio.play().then(()=>{$('hmute').hidden=false}).catch(()=>snd('Son bloqué par le navigateur : clique sur la page puis relance'))}
+    S.phase='q';t0=Date.now();endAt=t0+S.dur*1000;save();renderQ();pushAll();
+    clearInterval(tick);tick=setInterval(()=>{const left=endAt-Date.now();$('hbar').style.width=Math.max(0,left/(S.dur*1000)*100)+'%';if(left<=0)reveal()},100);
+  }
+  function reveal(){
+    if(S.phase!=='q')return;clearInterval(tick);const pl=(rank()[0]||{}).pid;
+    const i=S.cur;for(const [pid,a] of Object.entries(S.ans[i]||{}))if(S.players[pid])S.players[pid].s+=a.pts;
+    S.done[i]=true;S.phase='rev';if(isAd(i)){$('vmask').hidden=true;setTimeout(()=>document.querySelector('.hg').scrollIntoView({behavior:'smooth',block:'start'}),150);try{yt.seekTo(0,true);yt.playVideo();$('hmute').hidden=false}catch(e){}}say(comment(i,S.ans[i]||{},pl));save();renderQ();pushAll();autoSched();
+  }
+  function goto(i){clearInterval(tick);stopSound();S.cur=i;S.phase='wait';if(i%QPR===0)say(i===0?INTRO:[[RH[rd(i)],ROUNDS[rd(i)]]]);else hideMc();save();renderQ();pushAll();preload(i);autoSched()}
+  function podium(){
+    clearInterval(tick);stopSound();autoClear();S.autoplay=false;S.phase='end';save();show('pod');
+    {const w=rank()[0];if(w)say(OUTRO.map(([h,t])=>[h,t.replace('{n}',w.n).replace('{s}',w.s)]))}
+    const r=rank().slice(0,3),ord=[r[1],r[0],r[2]],h=[130,180,100],c=['p2','p1','p3'],pl=['2e','1er','3e'];
+    $('hpod').innerHTML=`<h2 style="color:var(--gold);font-size:40px">Bonne année ${r[0]?esc(r[0].n):''} !</h2><div class="pods">${ord.map((x,k)=>x?`<div class="${c[k]}" style="height:${h[k]}px"><span>${pl[k]} · ${esc(x.n)}</span><b>${x.s}</b></div>`:'').join('')}</div><div class="ctrl" style="justify-content:center"><button class="ghost" id="hback">Revenir au jeu</button></div>`;
+    $('hback').onclick=()=>{S.phase=S.done[S.cur]?'rev':'wait';save();renderQ();pushAll();setAuto(false)};
+    renderBoard();pushAll();
+  }
+  $('hstart').onclick=()=>{if(S.phase==='lobby')newDraw();if(S.phase==='wait'&&S.cur===0)say(INTRO);renderQ();pushAll()};
+  $('hshowq').onclick=()=>renderQ();
+  $('hqr').onclick=()=>{show('lobby');$('hstart').hidden=true;$('hstartauto').hidden=true;$('hshowq').hidden=false};
+  $('hstartauto').onclick=()=>{if(S.phase==='lobby')newDraw();if(S.phase==='wait'&&S.cur===0)say(INTRO);renderQ();pushAll();setAuto(true)};
+  $('hautoplay').onclick=()=>setAuto(!S.autoplay);
+  function newDraw(){const q=Math.max(3,Math.min(12,Math.round(+$('hqpr').value)||12));S.qpr=q;S.seq=drawSeq(q);applySeq(S.seq,q);S.cur=0;S.phase='wait';S.ans={};S.opts={};S.done={};save();$('hqbox').hidden=true;preload(0)}
+  $('hqpr').value=S.qpr||12;const qtot=()=>{$('hqtot').textContent=4*Math.max(3,Math.min(12,Math.round(+$('hqpr').value)||12))};qtot();$('hqpr').oninput=qtot;$('hqbox').hidden=S.phase!=='lobby';
+  $('hmc').checked=S.mc!==false;
+  $('hmc').onchange=()=>{S.mc=$('hmc').checked;save();if(!S.mc){spId++;speaking=false;if(window.speechSynthesis)speechSynthesis.cancel();hideMc();audio.volume=1}};
+  function vlist(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)).sort((a,b)=>(/Natural/.test(b.name)-/Natural/.test(a.name))||a.name.localeCompare(b.name));if(!vs.length)return;if($('vlist').contains(document.activeElement))return;
+    const lab=n=>n.replace(/^Microsoft /,'').replace(/ Online \(Natural\)/,' ✦').replace(/ Multilingual/,'');
+    $('vlist').innerHTML=ORDER.map(h=>{const cur=vfor(h);return `<div class="vrow"><b>${H[h].n}</b><select data-h="${h}" aria-label="Voix de ${H[h].n}">${vs.map(v=>`<option value="${esc(v.name)}"${cur&&cur.name===v.name?' selected':''}>${esc(lab(v.name))}</option>`).join('')}</select><button class="ghost" data-t="${h}">Écouter</button></div>`}).join('')}
+  if(window.speechSynthesis){speechSynthesis.addEventListener('voiceschanged',vlist);setTimeout(vlist,800)}
+  $('vlist').onchange=e=>{const h=e.target.dataset.h;if(!h)return;S.voice=S.voice||{};S.voice[h]=e.target.value;save()};
+  $('vlist').onclick=e=>{const h=e.target.dataset.t;if(!h)return;const old=S.mc;S.mc=true;say([[h,"Bonjour, c'est "+H[h].n+" ! C'est moi qui anime le blind test ce soir. Obrigado !"]]);S.mc=old};
+  $('hgo').onclick=go;$('hreveal').onclick=reveal;$('hmute').onclick=stopSound;
+  $('hauto').checked=S.auto!==false;
+  $('hauto').onchange=()=>{S.auto=$('hauto').checked;save();$('hgo').textContent=S.auto?'▶ Lancer l\'extrait':'Lancer le chrono';if(S.auto)preload(S.cur);else{stopSound();snd('Lance les extraits sur la playlist Deezer')}};
+  if(S.auto===false)$('hgo').textContent='Lancer le chrono';
+  $('hnext').onclick=()=>{if(S.cur===N-1)podium();else goto(S.cur+1)};
+  $('hdots').onclick=e=>{const b=e.target.closest('button');if(b&&S.phase!=='q')goto(+b.dataset.i)};
+  $('hend').onclick=podium;
+  function bindReset(){$('hreset').onclick=()=>{$('hresetbox').innerHTML='<div class="confirm"><span>Effacer joueurs et scores ?</span><button id="hry" class="gold">Oui</button><button id="hrn" class="ghost">Annuler</button></div>';
+    $('hry').onclick=()=>{const code=S.code;S={code,cur:0,phase:'lobby',players:{},ans:{},opts:{},done:{},dur:S.dur,qpr:S.qpr,voice:S.voice,mc:S.mc,auto:S.auto};save();bcast({t:'reset'});location.reload()};
+    $('hrn').onclick=()=>{$('hresetbox').innerHTML='<button class="ghost" id="hreset">Nouvelle partie</button>';bindReset()}}}
+  bindReset();
+  if(S.phase==='q'){S.phase='wait'}
+  if(S.phase==='lobby')show('lobby');else if(S.phase==='end')podium();else renderQ();
+  if(S.phase!=='end')preload(S.cur);
+  renderBoard();
+}
+
+// ===== PLAYER =====
+function player(){
+  $('player').hidden=false;
+  let me=ls.get('bt2-player')||{};if(!me.pid){me.pid=Math.random().toString(36).slice(2)+Date.now().toString(36)}
+  let code=joinCode||me.code||'',cli=null,st=null,qStart=0,timer=null,year=1990,waitT=null,beat=null;
+  const up=m=>{if(cli&&cli.connected){m.pid=me.pid;cli.publish(topic(code)+'up',JSON.stringify(m),{qos:1})}};
+  const save=()=>ls.set('bt2-player',me);
+  const pv=$('pv');
+  function form(msg){
+    pv.innerHTML=`<h2>Blind test 1990-2026</h2><p>Films, séries, dessins animés et pubs 1990-2026</p>
+    <p class="hint">Qui es-tu ?</p><div class="pnames">${NAMES.map(n=>`<button type="button" class="ghost${me.name===n?' sel':''}" data-n="${n}">${n}</button>`).join('')}<button type="button" class="ghost${me.name&&!NAMES.includes(me.name)?' sel':''}" data-n="">Autre…</button></div>
+    <input type="text" id="pname" placeholder="Ton prénom" maxlength="24" autocomplete="nickname" value="${esc(me.name||'')}" ${!me.name||NAMES.includes(me.name)?'hidden':''}>
+    ${joinCode?'':`<input type="text" id="pcode" placeholder="Code de la partie" maxlength="6" autocapitalize="characters" value="${esc(code)}">`}
+    <button class="gold" id="pjoin">Rejoindre la partie</button>${msg?`<p class="hint">${esc(msg)}</p>`:''}
+    <p class="hint">Astuce : ajoute cette page à ton écran d'accueil pour l'ouvrir comme une appli.</p>`;
+    pv.querySelector('.pnames').onclick=e=>{const b=e.target.closest('button');if(!b)return;pv.querySelectorAll('.pnames button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const n=b.dataset.n;if(n){$('pname').value=n;$('pname').hidden=true}else{$('pname').value='';$('pname').hidden=false;$('pname').focus()}};
+    $('pjoin').onclick=()=>{const n=$('pname').value.trim();if(!n){$('pname').hidden=false;$('pname').focus();return}me.name=n;if($('pcode'))code=$('pcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code){$('pcode').focus();return}me.code=code;save();join()};
+  }
+  function wait(msg){pv.innerHTML=`<h2>${esc(msg)}</h2>`}
+  function hello(){up({t:'join',name:me.name});clearTimeout(waitT);waitT=setTimeout(()=>{if(!st){wait('En attente de l\'animateur…');pv.insertAdjacentHTML('beforeend','<p class="hint">Vérifie le code de la partie, ou attends que l\'écran animateur soit ouvert.</p><button class="ghost" id="pchg">Changer de code ou de prénom</button>');$('pchg').onclick=()=>{if(cli)cli.end(true);cli=null;clearInterval(beat);form()};waitT=setTimeout(hello,5000)}},6000)}
+  function join(){
+    wait('Connexion…');st=null;
+    if(!window.mqtt){form('Bibliothèque réseau introuvable : recharge la page.');return}
+    if(cli)cli.end(true);
+    cli=mqtt.connect(BROKER,{clientId:'p'+rid()+rid(),reconnectPeriod:2000,connectTimeout:10000});
+    cli.on('connect',()=>{cli.subscribe([topic(code)+'p/'+me.pid,topic(code)+'all'],{qos:1},()=>hello())});
+    cli.on('reconnect',()=>{if(!st)wait('Connexion…')});
+    cli.on('message',(t,b)=>{let d;try{d=JSON.parse(b.toString())}catch(e){return}onData(d)});
+    clearInterval(beat);beat=setInterval(()=>up({t:'ping'}),10000);
+  }
+  function onData(d){
+    if(!d||typeof d!=='object')return;
+    if(d.t==='hello'){hello();return}
+    if(d.t==='reset'){me.code='';save();if(cli)cli.end(true);cli=null;clearInterval(beat);st=null;form('L\'animateur a lancé une nouvelle partie. Rejoins-la avec le nouveau code.');return}
+    if(d.t!=='state')return;
+    clearTimeout(waitT);
+    const fresh=!st||st.phase!==d.phase||st.i!==d.i;st=d;
+    $('pme').textContent=d.name;$('psc').textContent=d.score+' pts · '+d.rank+'/'+d.np;
+    if(d.phase==='q'&&fresh&&!d.answered){qStart=performance.now()-(d.dur-d.left)}
+    render(fresh);
+  }
+  function render(fresh){
+    const d=st;clearInterval(timer);
+    if(d.phase==='lobby'||d.phase==='wait'){pv.innerHTML=`<h2>Prêt ?</h2><p>${d.phase==='lobby'?'La partie va commencer.':`Extrait ${d.i+1} · ${esc(d.round)}`}</p><p class="hint">Écoute bien : les 4 propositions arrivent dès que l'animateur lance le chrono.</p>`;return}
+    if(d.phase==='q'&&!d.answered){
+      pv.innerHTML=`<div class="ptimer"><i id="pbar"></i></div><p class="hint">Extrait ${d.i+1} · ${esc(d.round)}</p><div class="pbtn">${d.opts.map((n,k)=>`<button class="c${k}" data-c="${k}"><span class="k">${L[k]}</span>${esc(n)}</button>`).join('')}</div>`;
+      pv.querySelector('.pbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const el=performance.now()-qStart;
+        pv.querySelectorAll('.pbtn button').forEach(x=>x.disabled=true);
+        up({t:'a',i:d.i,c:+b.dataset.c,e:Math.round(el)})};
+      bar();return}
+    if(d.phase==='q'&&d.answered&&!d.yearDone){
+      pv.innerHTML=`<div class="ptimer"><i id="pbar"></i></div><h2>Bonus : l'année ?</h2><p class="hint">À 2 ans près : +200 points</p>
+      <div class="year"><button id="ym" aria-label="Année précédente">−</button><output id="yv">${year}</output><button id="yp" aria-label="Année suivante">+</button></div>
+      <button class="gold" id="yok">Valider ${year}</button><button class="ghost" id="ysk">Je ne sais pas</button>`;
+      const upd=()=>{$('yv').textContent=year;$('yok').textContent='Valider '+year};
+      $('ym').onclick=()=>{year=Math.max(1975,year-1);upd()};$('yp').onclick=()=>{year=Math.min(2005,year+1);upd()};
+      $('yok').onclick=()=>{up({t:'y',i:d.i,y:year})};
+      $('ysk').onclick=()=>{up({t:'y',i:d.i,y:null})};
+      bar();return}
+    if(d.phase==='q'){pv.innerHTML=`<h2>Réponse envoyée</h2><p class="hint">On attend les autres…</p>`;return}
+    if(d.phase==='rev'){
+      pv.innerHTML=`<div class="res ${d.ok?'ok':'ko'}"><div class="pts">${d.got?'+'+d.got:'0'}</div><div>${d.ok?'Bonne réponse !':d.mine?'Raté…':'Pas de réponse'}${d.yok?' · année bonne':''}</div><div class="o">${esc(d.correct)}</div><div class="hint" style="color:inherit;opacity:.8">${d.year} · ${esc(d.info)}</div></div><p class="hint">Tu es ${d.rank}${d.rank===1?'er':'e'} sur ${d.np}</p>${d.say?`<p class="hint" style="font-style:italic">${esc(d.say)}</p>`:''}`;return}
+    if(d.phase==='end'){
+      pv.innerHTML=`<h2>Bonne année !</h2>${(d.top||[]).map((x,k)=>`<p style="font-size:${22-k*2}px"><b>${['🥇','🥈','🥉'][k]} ${esc(x.n)}</b> · ${x.s} pts</p>`).join('')}<p class="hint">Ton score : ${d.score} pts · ${d.rank}${d.rank===1?'er':'e'} sur ${d.np}</p>`}
+  }
+  function bar(){const total=st.dur;timer=setInterval(()=>{const left=total-(performance.now()-qStart),b=$('pbar');if(b)b.style.width=Math.max(0,left/total*100)+'%';if(left<=0)clearInterval(timer)},100)}
+  if(me.name&&code&&(joinCode?joinCode===me.code:true)){me.code=code;save();join()}else form();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cli){if(cli.connected)hello();else cli.reconnect()}});
+}
+}
+</script>
+</body>
+</html>
