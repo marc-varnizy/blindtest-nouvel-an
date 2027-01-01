@@ -365,9 +365,14 @@ function host(){
   const clean=t=>t.replace(/\{(ting|cri)\}/g,'').replace(/\s+/g,' ').trim();
   function vfor(h){if(!window.speechSynthesis)return null;const vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));if(S.voice&&S.voice[h]){const c=vs.find(x=>x.name===S.voice[h]);if(c)return c}const nat=vs.find(x=>NAT[h].test(x.name)&&/Natural/i.test(x.name))||vs.find(x=>NATF[h].test(x.name)&&/Natural/i.test(x.name));if(nat)return nat;return vs.find(x=>H[h].v.test(x.name))||vs.find(x=>/^(Thomas|Google fran|Amélie|Jacques)/.test(x.name))||vs.find(x=>/fr.FR/i.test(x.lang))||vs[0]||null}
   if(window.speechSynthesis)speechSynthesis.getVoices();
+  const BAD=new Set();
+  function localVoice(h,cur){if(!window.speechSynthesis)return null;const vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)&&x.localService&&(!cur||x.name!==cur.name));return vs.find(x=>H[h].v.test(x.name))||vs.find(x=>/^(Thomas|Amélie|Jacques)/.test(x.name))||vs[0]||null}
+  function unlockAudio(){try{if(window.speechSynthesis)speechSynthesis.resume()}catch(e){}try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}}
+  document.addEventListener('click',unlockAudio,true);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
   function hideMc(){$('mc').hidden=true;$('mc').classList.remove('talk')}
   function showHost(h,t){if($('mc').dataset.h!==h){$('mcav').innerHTML='<svg viewBox="195 15 310 310" aria-hidden="true">'+H[h].svg+'</svg>';$('mc').dataset.h=h}$('mcname').textContent=H[h].n;$('mctext').textContent=t;$('mc').hidden=false}
-  function fx(name){return new Promise(res=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime+.05;const beep=(f,s,d,g)=>{const o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(0,t0+s);v.gain.linearRampToValueAtTime(g,t0+s+.005);v.gain.exponentialRampToValueAtTime(.0001,t0+s+d);o.connect(v);v.connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.05)};
+  function fx(name){return new Promise(res=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.05;const beep=(f,s,d,g)=>{const o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(0,t0+s);v.gain.linearRampToValueAtTime(g,t0+s+.005);v.gain.exponentialRampToValueAtTime(.0001,t0+s+d);o.connect(v);v.connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.05)};
     if(name==='ting'){beep(1760,0,.5,.25);beep(2637,.08,.6,.2);setTimeout(res,750)}
     else{for(let c=0;c<3;c++)for(let k=0;k<4;k++)beep(4600,c*.45+k*.045,.03,.12);setTimeout(res,1500)}}catch(e){res()}})}
   function say(seq){
@@ -386,9 +391,21 @@ function host(){
     let fired=false;const nx=()=>{if(fired)return;fired=true;clearTimeout(spT);step(id)};
     spT=setTimeout(nx,Math.min(30000,2500+a.t.length*80));
     if(!window.speechSynthesis)return;
-    const u=new SpeechSynthesisUtterance(a.t);u.lang='fr-FR';const v=vfor(a.h);try{if(v)u.voice=v}catch(e){}
-    const isNat=v&&/Natural/i.test(v.name);u.pitch=isNat?1:H[a.h].p;u.rate=(isNat?1+(H[a.h].r-1)*.6:H[a.h].r)+(a.h==='marc'?.06*rd(S.cur):0);
-    u.onend=nx;u.onerror=nx;speechSynthesis.speak(u);
+    let att=0;
+    const go=(voice,retried)=>{
+      const my=++att;
+      try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
+      const u=new SpeechSynthesisUtterance(a.t);u.lang='fr-FR';try{if(voice)u.voice=voice}catch(e){}
+      const isNat=voice&&/Natural/i.test(voice.name);u.pitch=isNat?1:H[a.h].p;u.rate=(isNat?1+(H[a.h].r-1)*.6:H[a.h].r)+(a.h==='marc'?.06*rd(S.cur):0);
+      let started=false;
+      const retry=()=>{if(fired||started||retried||my!==att)return false;if(voice){const n=voice.name;BAD.add(n);setTimeout(()=>BAD.delete(n),60000)}const lv=localVoice(a.h,voice);if(!lv)return false;go(lv,true);return true};
+      u.onstart=()=>{started=true};
+      u.onend=()=>{if(my===att)nx()};
+      u.onerror=e=>{if(my!==att)return;if(e&&(e.error==='interrupted'||e.error==='canceled')&&!started)return;if(!retry())nx()};
+      speechSynthesis.speak(u);
+      setTimeout(()=>{if(!started&&my===att)retry()},2500);
+    };
+    let v0=vfor(a.h);if(v0&&BAD.has(v0.name))v0=localVoice(a.h,v0)||v0;go(v0,false);
   }
   function comment(i,A,prev){
     const h=ORDER[SEQ[i]%10],me=pidOf(h),X=H[h];
